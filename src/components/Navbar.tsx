@@ -9,7 +9,7 @@ export const Navbar = () => {
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -34,10 +34,12 @@ export const Navbar = () => {
             <img 
               src={isScrolled ? "/logo-claro-sin-fondo.png" : "/logo-oscuro-sin-fondo.png"} 
               alt="Inmobiliaria Bottazzi"
-              width="180"
-              height="60"
+              width={500}
+              height={500}
               className="h-12 md:h-16 w-auto object-contain transition-all duration-300"
-              loading="lazy"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
             />
           </Link>
 
@@ -62,7 +64,9 @@ export const Navbar = () => {
             <img 
               src="/logo-oscuro-sin-fondo.png" 
               alt="Inmobiliaria Bottazzi"
-              className="h-10"
+              width={500}
+              height={500}
+              className="h-10 w-auto"
             />
             <button onClick={() => setIsOpen(false)} className="text-white">
                 <X className="w-8 h-8" />

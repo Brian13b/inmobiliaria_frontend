@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+Pro:wght@300;400;600&display=swap');
-
 @theme {
   --color-brand-dark: #0F1516;
   --color-brand-primary: #1A3A4A;

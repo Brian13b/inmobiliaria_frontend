@@ -15,6 +15,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { SEO } from '../components/SEO';
 import { seoDePropiedad } from '../seo/propiedadSeo.js';
+import { optimizarCloudinary, srcSetCloudinary } from '../seo/comun.js';
 import { PropiedadJsonLd } from '../components/PropiedadJsonLd';
 
 import { Navigation, Pagination } from 'swiper/modules';
@@ -192,7 +193,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                     {/* Imagen Completa */}
                     <div className="w-full h-full flex items-center justify-center p-4 md:p-12" onClick={() => setZoomIndex(null)}>
                         <img 
-                            src={propiedad.imagenes[zoomIndex].url} 
+                            src={optimizarCloudinary(propiedad.imagenes[zoomIndex].url, 'c_limit,f_auto,q_auto,w_1800')} 
                             className="max-w-full max-h-full object-contain shadow-2xl animate-fade-in" 
                             alt="Zoom" 
                             onClick={(e) => e.stopPropagation()} 
@@ -455,10 +456,16 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                                 {propiedad.imagenes?.length ? propiedad.imagenes.map((img, i) => (
                                 <SwiperSlide key={i} onClick={() => setZoomIndex(i)}>
                                     <img 
-                                        src={img.url} 
+                                        src={optimizarCloudinary(img.url, 'c_limit,f_auto,q_auto,w_1200')} 
+                                        srcSet={srcSetCloudinary(img.url, [800, 1200, 1600])}
+                                        sizes="(min-width: 1024px) 50vw, 100vw"
+                                        width={1200}
+                                        height={900}
                                         className="w-full h-full object-cover transition-transform duration-1000 hover:scale-105 cursor-zoom-in" 
                                         alt={propiedad.titulo} 
-                                        loading="lazy"
+                                        loading={i === 0 ? "eager" : "lazy"}
+                                        fetchPriority={i === 0 ? "high" : "auto"}
+                                        decoding="async"
                                     />
                                 </SwiperSlide>
                                 )) : (

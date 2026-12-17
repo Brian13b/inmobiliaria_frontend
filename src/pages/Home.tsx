@@ -7,12 +7,9 @@ import { Search, Home, Building, Key, Briefcase, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { PAGINAS } from '../seo/paginas.js';
 import { NegocioJsonLd } from '../components/NegocioJsonLd';
+import { FotoTarjeta } from '../components/FotoTarjeta';
 import { ErrorReintento } from '../components/ErrorReintento';
 
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { EffectFade } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/effect-fade';
 
 export const HomePage = () => {
     const [destacadas, setDestacadas] = useState<Propiedad[]>([]);
@@ -154,34 +151,7 @@ export const HomePage = () => {
                                         {prop.estadoOperacion || "Venta"}
                                     </span>
 
-                                    {prop.imagenes && prop.imagenes.length > 0 ? (
-                                        <Swiper
-                                            modules={[EffectFade]}
-                                            effect={'fade'}
-                                            spaceBetween={0}
-                                            slidesPerView={1}
-                                            loop={prop.imagenes.length > 1}
-                                            navigation={false}
-                                            className="h-full w-full"
-                                        >
-                                            {prop.imagenes.map((img) => (
-                                                <SwiperSlide key={img.id}>
-                                                    <img 
-                                                        src={img.url} 
-                                                        alt={prop.titulo}
-                                                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                                        loading="lazy"
-                                                    />
-                                                </SwiperSlide>
-                                            ))}
-                                        </Swiper>
-                                    ) : (
-                                        <img 
-                                            src={prop.imagenDestacada || "/sin-foto.svg"} 
-                                            alt={prop.titulo}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                        />
-                                    )}
+                                    <FotoTarjeta propiedad={prop} sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 100vw" />
                                 </div>
                                 
                                 <div className="p-5">

@@ -5,12 +5,9 @@ import { getTipoLabel, type Propiedad, TipoPropiedad } from '../types/propiedad'
 import { Filter, Search, MapPin, Bed, Bath, Car, ChevronDown, Loader2 } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { PAGINAS } from '../seo/paginas.js';
+import { FotoTarjeta } from '../components/FotoTarjeta';
 import { ListadoJsonLd } from '../components/ListadoJsonLd';
 import { ErrorReintento } from '../components/ErrorReintento';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { EffectFade } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/effect-fade';
 
 export const AlquileresPage = () => {
   const [propiedades, setPropiedades] = useState<Propiedad[]>([]);
@@ -178,27 +175,10 @@ export const AlquileresPage = () => {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        {filtradas.map(prop => (
+                        {filtradas.map((prop, indice) => (
                             <Link to={`/propiedades/${prop.slug}`} key={prop.id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 border border-brand-light/10 overflow-hidden group flex flex-col">
                                 <div className="h-64 relative overflow-hidden shrink-0">
-                                    {prop.imagenes && prop.imagenes.length > 0 ? (
-                                    <Swiper 
-                                        modules={[EffectFade]} 
-                                        effect={'fade'} 
-                                        slidesPerView={1} 
-                                        loop={prop.imagenes.length > 1}
-                                        navigation={false} 
-                                        className="h-full w-full"
-                                    >
-                                        {prop.imagenes?.map((img) => (
-                                            <SwiperSlide key={img.id}>
-                                                <img src={img.url} alt={prop.titulo} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
-                                            </SwiperSlide>
-                                        ))}
-                                    </Swiper>
-                                    ) : (
-                                        <img src="/sin-foto.svg" alt={prop.titulo} className="w-full h-full object-cover" loading="lazy" />
-                                    )}
+                                    <FotoTarjeta propiedad={prop} prioridad={indice === 0} sizes="(min-width: 768px) 45vw, 100vw" />
 
                                     <div className="absolute top-4 left-4 z-10"> 
                                         <span className="bg-white/95 backdrop-blur-md px-3 py-1 rounded text-[10px] font-bold text-brand-dark uppercase tracking-[0.1em] shadow-sm border border-brand-light/20">
