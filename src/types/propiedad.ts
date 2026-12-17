@@ -96,4 +96,10 @@ export interface Propiedad {
     imagenDestacada?: string;
 }
 
+/** Datos mínimos que devuelve /Propiedades/listado para las tarjetas (sin la ficha completa). */
+export type PropiedadListado = Pick<Propiedad,
+    'id' | 'slug' | 'titulo' | 'tipo' | 'estadoOperacion' | 'precio' | 'moneda' | 'direccion' | 'barrio' | 'ciudad' |
+    'ambientes' | 'dormitorios' | 'baños' | 'cocheras' | 'superficieTotal' | 'pagaExpensas' | 'pagaTasas' |
+    'esDestacada' | 'fechaCreacion' | 'imagenes' | 'imagenDestacada'>;
+
 export const getTipoLabel = (tipo: number): string => tipoLabel(tipo);

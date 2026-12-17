@@ -1,9 +1,12 @@
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
+import { PLAZO_RESPUESTA } from '../config/negocio';
 
 export interface ResultadoEnvioData {
     ok: boolean;
     whatsappUrl: string;
+    /** Motivo del fallo, en lenguaje simple (solo cuando ok es false). */
+    detalle?: string;
 }
 
 /**
@@ -19,11 +22,23 @@ export const ResultadoEnvio = ({ resultado }: { resultado: ResultadoEnvioData })
         {resultado.ok
             ? <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto" />
             : <AlertTriangle className="w-8 h-8 text-amber-600 mx-auto" />}
-        <p className="text-brand-dark font-medium">
-            {resultado.ok
-                ? '¡Recibimos tu consulta! Si querés una respuesta más rápida, continuá por WhatsApp.'
-                : 'No pudimos guardar tu consulta. Podés enviarla por WhatsApp o intentar de nuevo.'}
-        </p>
+        {resultado.ok ? (
+            <>
+                <p className="text-brand-dark font-bold">¡Recibimos tu consulta!</p>
+                <p className="text-brand-muted text-sm">
+                    Nos vamos a comunicar con vos al teléfono que nos dejaste{PLAZO_RESPUESTA ? ` ${PLAZO_RESPUESTA}` : ''}.
+                    Si querés una respuesta más rápida, escribinos por WhatsApp.
+                </p>
+            </>
+        ) : (
+            <>
+                <p className="text-brand-dark font-bold">No pudimos enviar tu consulta</p>
+                <p className="text-brand-muted text-sm">
+                    {resultado.detalle ?? 'Tuvimos un problema y tu consulta no se guardó.'} Tus datos siguen en el formulario:
+                    podés intentar de nuevo o enviarla directamente por WhatsApp.
+                </p>
+            </>
+        )}
         <a
             href={resultado.whatsappUrl}
             target="_blank"

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { PropiedadListado } from '../types/propiedad';
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:7177/api";
 
@@ -29,6 +30,17 @@ export const getPropiedadById = async (idOrSlug: string | number) => {
 export const getActivas = async () => {
     const response = await api.get('/Propiedades/activas');
     return response.data;
+};
+
+/** Listado liviano para Home, Ventas y Alquileres. Si el servidor todavía no lo tiene, usa /activas. */
+export const getListado = async (): Promise<PropiedadListado[]> => {
+    try {
+        const response = await api.get('/Propiedades/listado');
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) return getActivas();
+        throw error;
+    }
 };
 
 export const createPropiedad = async (data: any) => {

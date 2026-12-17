@@ -7,6 +7,7 @@ import { PAGINAS } from '../seo/paginas.js';
 import { whatsappUrl } from '../config/negocio';
 import { CampoTrampa } from '../components/CampoTrampa';
 import { esSpam } from '../utils/antispam';
+import { detalleErrorEnvio } from '../utils/errorEnvio';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 
 export const Tasacion = () => {
@@ -39,9 +40,9 @@ export const Tasacion = () => {
       toast.success("¡Solicitud enviada con éxito!");
       setResultado({ ok: true, whatsappUrl: whatsappUrl(mensajeTexto) });
       setFormData({ nombre: '', telefono: '', direccion: '', tipoInmueble: 'Casa' });
-    } catch {
-        toast.error("Error al procesar la solicitud.");
-        setResultado({ ok: false, whatsappUrl: whatsappUrl(mensajeTexto) });
+    } catch (error) {
+        toast.error("No pudimos enviar tu solicitud.");
+        setResultado({ ok: false, whatsappUrl: whatsappUrl(mensajeTexto), detalle: detalleErrorEnvio(error) });
     } finally {
         setEnviando(false);
     }

@@ -5,6 +5,7 @@ import { getPropiedadById, enviarMensaje } from '../services/api';
 import { PaginaMensaje, botonPrimario } from '../components/PaginaMensaje';
 import { CampoTrampa } from '../components/CampoTrampa';
 import { esSpam } from '../utils/antispam';
+import { detalleErrorEnvio } from '../utils/errorEnvio';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import { useConsulta } from '../context/consulta';
 import { SITE_URL, whatsappUrl } from '../config/negocio';
@@ -131,7 +132,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
         if (esSpam(e)) return; // bot: se descarta en silencio
         setEnviando(true);
         setResultado(null);
-        const textoWsp = `CONSULTA POR PROPIEDAD: ${propiedad.titulo}\n\nLink: ${window.location.href}\nNombre: ${form.nombre}\nTel: ${form.telefono}\n\n${form.mensaje}`;
+        const textoWsp = `CONSULTA POR PROPIEDAD: ${propiedad.titulo}\n\nLink: ${window.location.href}\nNombre: ${form.nombre}\nTel: ${form.telefono}${form.mensaje ? `\n\n${form.mensaje}` : ''}`;
 
         try {
             await enviarMensaje({
@@ -143,9 +144,9 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
             toast.success("¡Consulta enviada!");
             setResultado({ ok: true, whatsappUrl: whatsappUrl(textoWsp) });
             setForm({ nombre: "", telefono: "", email: "", mensaje: "" }); 
-        } catch {
-            toast.error("Error al enviar.");
-            setResultado({ ok: false, whatsappUrl: whatsappUrl(textoWsp) });
+        } catch (error) {
+            toast.error("No pudimos enviar tu consulta.");
+            setResultado({ ok: false, whatsappUrl: whatsappUrl(textoWsp), detalle: detalleErrorEnvio(error) });
         } finally { setEnviando(false); }
     };
 
@@ -253,7 +254,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                             <div className="mt-8 flex flex-col md:flex-row md:items-baseline gap-2 md:gap-4 text-brand-primary">
                                 <div className="flex items-baseline gap-2">
                                     <span className="text-2xl font-body font-light">{propiedad.moneda}</span>
-                                    <span className="text-5xl font-body font-bold tracking-tight">{propiedad.precio > 0 ? `${propiedad.precio.toLocaleString()}` : "Consultar"}</span>
+                                    <span className="text-5xl font-body font-bold tracking-tight">{propiedad.precio > 0 ? `${propiedad.precio.toLocaleString('es-AR')}` : "Consultar"}</span>
                                 </div>
                                 
                                 {/* Etiquetas de Expensas/Tasas para Alquileres */}
@@ -401,7 +402,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                         </div>
 
                         {/* Formulario de Contacto */}
-                        <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
+                        <div id="consulta" className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)] scroll-mt-28">
                             <h2 className="font-display text-xl text-brand-dark mb-6 text-center italic">Me interesa esta propiedad</h2>
                             <form onSubmit={handleSubmit} className="relative space-y-4">
                                 <CampoTrampa />
@@ -419,7 +420,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                                     <Mail className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" />
                                     <input name="email" type="email" placeholder="Email (Opcional)" value={form.email} onChange={handleChange} className={inputClass} />
                                 </div>
-                                <textarea required name="mensaje" rows={3} placeholder="Escribí tu consulta..." value={form.mensaje} onChange={handleChange} className="w-full p-4 rounded-lg border border-brand-light/40 outline-none focus:ring-1 focus:ring-brand-primary/20 transition text-brand-dark resize-none"></textarea>
+                                <textarea name="mensaje" rows={3} placeholder="Mensaje (opcional)" value={form.mensaje} onChange={handleChange} className="w-full p-4 rounded-lg border border-brand-light/40 outline-none focus:ring-1 focus:ring-brand-primary/20 transition text-brand-dark resize-none"></textarea>
                                 {resultado && <ResultadoEnvio resultado={resultado} />}
                                 <button disabled={enviando} className="w-full bg-brand-dark text-white font-bold py-4 rounded-xl hover:bg-brand-primary transition shadow-lg flex items-center justify-center gap-2 uppercase tracking-widest text-lg">
                                     {enviando ? <Loader2 className="animate-spin" /> : <Send className="w-4 h-4" />}

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Hero } from '../components/Hero';
-import { getActivas } from '../services/api';
-import { type Propiedad, getTipoLabel } from '../types/propiedad';
+import { getListado } from '../services/api';
+import { type PropiedadListado, getTipoLabel } from '../types/propiedad';
 import { Search, Home, Building, Key, Briefcase, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { PAGINAS } from '../seo/paginas.js';
@@ -12,17 +12,22 @@ import { ErrorReintento } from '../components/ErrorReintento';
 
 
 export const HomePage = () => {
-    const [destacadas, setDestacadas] = useState<Propiedad[]>([]);
+    const [destacadas, setDestacadas] = useState<PropiedadListado[]>([]);
     const [sinDestacadas, setSinDestacadas] = useState(false);
     const [errorCarga, setErrorCarga] = useState(false);
     const [intento, setIntento] = useState(0);
     const navigate = useNavigate();
     
     const [busquedaOperacion, setBusquedaOperacion] = useState("Venta");
+    const [busquedaTipo, setBusquedaTipo] = useState("Todos");
     const [busquedaUbicacion, setBusquedaUbicacion] = useState("");
+    const [barrios, setBarrios] = useState<string[]>([]);
 
     useEffect(() => {
-        getActivas().then((data: Propiedad[]) => {
+        getListado().then((data: PropiedadListado[]) => {
+            // Sugerencias del buscador: barrios y ciudades reales de las propiedades cargadas
+            const lugares = data.flatMap(p => [p.barrio, p.ciudad]).map(l => l?.trim()).filter(Boolean);
+            setBarrios([...new Set(lugares)].sort((a, b) => a.localeCompare(b, 'es')));
             const soloDestacadas = data.filter(p => p.esDestacada === true);
             // Sin destacadas, se muestran las últimas cargadas para que la home no quede vacía
             const lista = soloDestacadas.length > 0 ? soloDestacadas : [...data].sort((a, b) => b.id - a.id);
@@ -33,7 +38,11 @@ export const HomePage = () => {
 
     const handleBuscar = () => {
         const destino = busquedaOperacion === "Venta" ? "/ventas" : "/alquileres";
-        navigate(`${destino}?q=${busquedaUbicacion}`);
+        const params = new URLSearchParams();
+        if (busquedaUbicacion.trim()) params.set("q", busquedaUbicacion.trim());
+        if (busquedaTipo !== "Todos") params.set("tipo", busquedaTipo);
+        const query = params.toString();
+        navigate(query ? `${destino}?${query}` : destino);
     };
 
     return (
@@ -63,6 +72,8 @@ export const HomePage = () => {
                     <div>
                         <label className="block text-xs font-bold text-brand-muted uppercase mb-2">Tipo</label>
                         <select 
+                            value={busquedaTipo}
+                            onChange={(e) => setBusquedaTipo(e.target.value)}
                             className="w-full bg-gray-50 border border-brand-light text-brand-dark rounded-lg p-3 outline-none focus:ring-2 focus:ring-brand-primary transition"
                             aria-label="Seleccionar tipo de propiedad"
                         >
@@ -82,12 +93,16 @@ export const HomePage = () => {
                         <label className="block text-xs font-bold text-brand-muted uppercase mb-2">Ubicación</label>
                         <input 
                             type="text" 
-                            placeholder="Ej: Centro..." 
+                            placeholder="Barrio, ciudad o calle" 
                             value={busquedaUbicacion}
                             onChange={(e) => setBusquedaUbicacion(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") handleBuscar(); }}
+                            list="barrios-home"
+                            autoComplete="off"
                             className="w-full bg-gray-50 border border-brand-light text-brand-dark rounded-lg p-3 outline-none focus:ring-2 focus:ring-brand-primary transition" 
                             aria-label="Ingresar ubicacion"
                         />
+                        <datalist id="barrios-home">{barrios.map(b => <option key={b} value={b} />)}</datalist>
                     </div>
                     <button 
                         onClick={handleBuscar}
@@ -161,7 +176,7 @@ export const HomePage = () => {
                                     </p>
                                     <div className="flex justify-between items-end border-t border-brand-light/20 pt-4">
                                         <span className="text-xl font-bold text-brand-primary">
-                                            {prop.precio > 0 ? `${prop.moneda} ${prop.precio.toLocaleString()}` : "Consultar precio"}
+                                            {prop.precio > 0 ? `${prop.moneda} ${prop.precio.toLocaleString('es-AR')}` : "Consultar precio"}
                                         </span>
                                         <div className="text-xs font-semibold text-brand-secondary bg-brand-light/20 px-2 py-1 rounded">
                                             {prop.ambientes} Amb

@@ -1,9 +1,9 @@
 import { JsonLd } from './JsonLd';
 import { SITE_URL } from '../config/negocio';
-import type { Propiedad } from '../types/propiedad';
+import type { PropiedadListado } from '../types/propiedad';
 
 /** Listados (/ventas, /alquileres): ItemList con las propiedades + BreadcrumbList. */
-export const ListadoJsonLd = ({ nombre, path, propiedades }: { nombre: string; path: string; propiedades: Propiedad[] }) => (
+export const ListadoJsonLd = ({ nombre, path, propiedades }: { nombre: string; path: string; propiedades: PropiedadListado[] }) => (
     <JsonLd data={{
         '@context': 'https://schema.org',
         '@graph': [

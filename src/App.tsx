@@ -48,6 +48,8 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             {!esAdmin && <WhatsAppButton />}
             {children}
             {!esAdmin && <Footer />}
+            {/* Espacio para que la barra inferior del celular no tape el final de la página */}
+            {!esAdmin && <div className="h-16 md:hidden" aria-hidden="true" />}
         </>
     );
 };
