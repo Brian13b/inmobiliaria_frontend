@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone } from 'lucide-react';
-import { TELEFONO_VISIBLE, telUrl } from '../config/negocio';
+import { Menu, X, Phone, Check } from 'lucide-react';
+import { TELEFONO_VISIBLE, TELEFONO_TEL } from '../config/negocio';
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [copiado, setCopiado] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -13,6 +14,17 @@ export const Navbar = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // El teléfono se copia (en escritorio casi nadie puede llamar desde la compu)
+  const copiarTelefono = async () => {
+    try {
+      await navigator.clipboard.writeText(TELEFONO_TEL);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      window.prompt('Copiá el número:', TELEFONO_TEL);
+    }
+  };
 
   const linkClass = (path: string) => `
     hover:text-brand-primary transition font-body font-bold uppercase tracking-widest text-xs
@@ -51,9 +63,11 @@ export const Navbar = () => {
             <Link to="/alquileres" className={linkClass('/alquileres')}>Alquileres</Link>
             <Link to="/tasaciones" className={linkClass('/tasaciones')}>Tasaciones</Link>
             <Link to="/contacto" className={linkClass('/contacto')}>Contacto</Link>
-            <a href={telUrl} className={`${linkClass('')} flex items-center gap-2 normal-case tracking-wide text-sm`} aria-label={`Llamar al ${TELEFONO_VISIBLE}`}>
-              <Phone className="w-4 h-4" aria-hidden="true" /> {TELEFONO_VISIBLE}
-            </a>
+            <button type="button" onClick={copiarTelefono} title="Copiar número" className={`${linkClass('')} flex items-center gap-2 normal-case tracking-wide text-sm`} aria-label={`Copiar teléfono ${TELEFONO_VISIBLE}`}>
+              {copiado ? <Check className="w-4 h-4" aria-hidden="true" /> : <Phone className="w-4 h-4" aria-hidden="true" />}
+              {copiado ? '¡Número copiado!' : TELEFONO_VISIBLE}
+              <span className="sr-only" role="status">{copiado ? 'Número copiado al portapapeles' : ''}</span>
+            </button>
           </div>
 
           <button className={`${isScrolled ? 'text-brand-primary' : 'text-white'} md:hidden`} onClick={() => setIsOpen(true)} aria-label="Abrir menú" aria-expanded={isOpen} aria-controls="menu-movil">

@@ -7,6 +7,7 @@ import { Search, Home, Building, Key, Briefcase, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { PAGINAS } from '../seo/paginas.js';
 import { NegocioJsonLd } from '../components/NegocioJsonLd';
+import { CampoUbicacion } from '../components/CampoUbicacion';
 import { FotoTarjeta } from '../components/FotoTarjeta';
 import { ErrorReintento } from '../components/ErrorReintento';
 
@@ -100,18 +101,15 @@ export const HomePage = () => {
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-brand-muted uppercase mb-2">Ubicación</label>
-                        <input 
-                            type="text" 
-                            placeholder="Barrio, ciudad o calle" 
+                        <CampoUbicacion
                             value={busquedaUbicacion}
-                            onChange={(e) => setBusquedaUbicacion(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === "Enter") handleBuscar(); }}
-                            list="barrios-home"
-                            autoComplete="off"
-                            className="w-full bg-gray-50 border border-brand-light text-brand-dark rounded-lg p-3 outline-none focus:ring-2 focus:ring-brand-primary transition" 
-                            aria-label="Ingresar ubicacion"
+                            onChange={setBusquedaUbicacion}
+                            opciones={barrios}
+                            placeholder="Barrio, ciudad o calle"
+                            ariaLabel="Ingresar ubicacion"
+                            onEnter={handleBuscar}
+                            claseInput="w-full bg-gray-50 border border-brand-light text-brand-dark rounded-lg p-3 outline-none focus:ring-2 focus:ring-brand-primary transition"
                         />
-                        <datalist id="barrios-home">{barrios.map(b => <option key={b} value={b} />)}</datalist>
                     </div>
                     <button 
                         onClick={handleBuscar}
@@ -199,31 +197,37 @@ export const HomePage = () => {
             </section>
             {/* Zonas y especialidad (señal local en el contenido principal) */}
             <section className="py-20 bg-gray-50" aria-labelledby="titulo-zonas">
-                <div className="container mx-auto px-8 md:px-16 lg:px-32 max-w-5xl text-center">
-                    <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Conocemos Paraná</span>
-                    <h2 id="titulo-zonas" className="font-display text-3xl md:text-5xl text-brand-dark mt-2 mb-6">Propiedades en Paraná y alrededores</h2>
-                    <p className="text-brand-muted text-lg leading-relaxed mb-10">
-                        En <strong className="text-brand-dark">Inmobiliaria Bottazzi</strong> nos especializamos en propiedades de Paraná y alrededores:
-                        venta, alquiler y administración de propiedades, con atención personalizada y conocimiento profundo del mercado local.
-                    </p>
-                    {zonas.length > 0 && (
-                        <>
-                            <p className="text-sm font-bold uppercase tracking-widest text-brand-dark mb-4">Zonas donde tenemos propiedades</p>
-                            <ul className="flex flex-wrap justify-center gap-3">
-                                {zonas.map(z => (
-                                    <li key={z.nombre}>
-                                        <Link
-                                            to={`/ventas?q=${encodeURIComponent(z.nombre)}`}
-                                            className="inline-flex items-center gap-2 bg-white border border-brand-light/60 rounded-full px-4 py-2 text-sm font-bold text-brand-dark hover:border-brand-primary hover:text-brand-primary transition"
-                                        >
-                                            <MapPin className="w-4 h-4 text-brand-primary" aria-hidden="true" /> {z.nombre}
-                                            <span className="text-brand-muted font-normal">({z.cantidad})</span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </>
-                    )}
+                <div className="container mx-auto px-8 md:px-16 lg:px-32">
+                    <div className="text-center mb-12">
+                        <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Conocemos Paraná</span>
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+                        <div>
+                            <h2 id="titulo-zonas" className="font-display text-3xl md:text-5xl text-brand-dark mb-6">Propiedades en Paraná y alrededores</h2>
+                            <p className="text-brand-muted text-lg leading-relaxed">
+                                En <strong className="text-brand-dark">Inmobiliaria Bottazzi</strong> nos especializamos en propiedades de Paraná y alrededores:
+                                venta, alquiler y administración de propiedades, con atención personalizada y conocimiento profundo del mercado local.
+                            </p>
+                        </div>
+                        {zonas.length > 0 && (
+                            <div>
+                                <p className="text-sm font-bold uppercase tracking-widest text-brand-dark mb-4">Zonas donde tenemos propiedades</p>
+                                <ul className="flex flex-wrap gap-3">
+                                    {zonas.map(z => (
+                                        <li key={z.nombre}>
+                                            <Link
+                                                to={`/ventas?q=${encodeURIComponent(z.nombre)}`}
+                                                className="inline-flex items-center gap-2 bg-white border border-brand-light/60 rounded-full px-4 py-2 text-sm font-bold text-brand-dark hover:border-brand-primary hover:text-brand-primary transition"
+                                            >
+                                                <MapPin className="w-4 h-4 text-brand-primary" aria-hidden="true" /> {z.nombre}
+                                                <span className="text-brand-muted font-normal">({z.cantidad})</span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </section>
         </div>

@@ -48,6 +48,16 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
     const [zoomIndex, setZoomIndex] = useState<number | null>(null);
     const cantidadFotos = propiedad?.imagenes?.length ?? 0;
 
+    // Precarga las fotos vecinas para que al pasar de una a otra en el zoom ya estén listas
+    useEffect(() => {
+        if (zoomIndex === null || !propiedad?.imagenes?.length) return;
+        const total = propiedad.imagenes.length;
+        [1, -1, 2].forEach(salto => {
+            const foto = propiedad.imagenes?.[(zoomIndex + salto + total) % total];
+            if (foto) new Image().src = optimizarCloudinary(foto.url, 'c_limit,f_auto,q_auto,w_1600');
+        });
+    }, [zoomIndex, propiedad]);
+
     // Teclado en el zoom: Escape cierra y las flechas cambian de foto
     const zoomAbierto = zoomIndex !== null;
     useEffect(() => {
@@ -210,12 +220,22 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
 
                     {/* Imagen Completa */}
                     <div className="w-full h-full flex items-center justify-center p-4 md:p-12" onClick={() => setZoomIndex(null)}>
-                        <img 
-                            src={optimizarCloudinary(propiedad.imagenes[zoomIndex].url, 'c_limit,f_auto,q_auto,w_1800')} 
-                            className="max-w-full max-h-full object-contain shadow-2xl animate-fade-in" 
-                            alt={`${propiedad.titulo} – foto ${zoomIndex + 1} de ${propiedad.imagenes.length}`} 
-                            onClick={(e) => e.stopPropagation()} 
-                        />
+                        {/* Dos capas: la foto liviana (ya vista en la galería, aparece al instante) y encima la nítida cuando termina de cargar */}
+                        <div className="grid max-w-full max-h-full" onClick={(e) => e.stopPropagation()}>
+                            <img
+                                src={optimizarCloudinary(propiedad.imagenes[zoomIndex].url, 'c_limit,f_auto,q_auto,w_1200')}
+                                alt=""
+                                aria-hidden="true"
+                                className="[grid-area:1/1] max-w-full max-h-[calc(100vh-6rem)] object-contain m-auto"
+                            />
+                            <img
+                                key={zoomIndex}
+                                src={optimizarCloudinary(propiedad.imagenes[zoomIndex].url, 'c_limit,f_auto,q_auto,w_1600')}
+                                className="[grid-area:1/1] max-w-full max-h-[calc(100vh-6rem)] object-contain m-auto shadow-2xl opacity-0 transition-opacity duration-300"
+                                alt={`${propiedad.titulo} – foto ${zoomIndex + 1} de ${propiedad.imagenes.length}`}
+                                onLoad={(e) => { e.currentTarget.style.opacity = '1'; }}
+                            />
+                        </div>
                     </div>
 
                     {/* Flecha Derecha */}
