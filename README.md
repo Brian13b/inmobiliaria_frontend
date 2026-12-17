@@ -4,7 +4,7 @@ Cliente web moderno, responsivo y de alto rendimiento para la búsqueda y gesti�
 
 ![React](https://img.shields.io/badge/React-19-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)
-![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC)
 ![Netlify](https://img.shields.io/badge/Deploy-Vercel-00C7B7)
 
 ## 🎨 Características

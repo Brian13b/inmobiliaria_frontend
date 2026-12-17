@@ -25,3 +25,9 @@ export const canonicalDe = (path) => {
     const normalizada = limpia.length > 1 ? limpia.replace(/\/+$/, '') : limpia;
     return `${SITE_URL}${normalizada.startsWith('/') ? normalizada : `/${normalizada}`}`;
 };
+
+/** Lista srcset (anchos en px) con imágenes de Cloudinary optimizadas; undefined si la URL no es de Cloudinary. */
+export const srcSetCloudinary = (url, anchos) => {
+    if (!esCloudinary(url) || !/\/upload\/v\d+\//.test(url)) return undefined;
+    return anchos.map((w) => `${optimizarCloudinary(url, `c_limit,f_auto,q_auto,w_${w}`)} ${w}w`).join(', ');
+};

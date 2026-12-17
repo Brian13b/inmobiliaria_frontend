@@ -16,6 +16,10 @@ export const WHATSAPP_NUMERO = "5493434160058";
 export const TELEFONO_VISIBLE = "+54 9 343 416-0058";
 export const TELEFONO_TEL = `+${WHATSAPP_NUMERO}`; // para tel: y para schema.org
 
+// PENDIENTE (dato del negocio): plazo real de respuesta, por ejemplo "dentro de las 24 horas hábiles".
+// Mientras esté vacío, los mensajes de confirmación no prometen ningún plazo.
+export const PLAZO_RESPUESTA = "";
+
 export const telUrl = `tel:${TELEFONO_TEL}`;
 export const mailtoUrl = `mailto:${EMAIL}`;
 

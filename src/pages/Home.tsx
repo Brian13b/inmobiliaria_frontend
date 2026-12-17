@@ -1,31 +1,42 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Hero } from '../components/Hero';
-import { getActivas } from '../services/api';
-import { type Propiedad, getTipoLabel } from '../types/propiedad';
+import { getListado } from '../services/api';
+import { type PropiedadListado, getTipoLabel } from '../types/propiedad';
 import { Search, Home, Building, Key, Briefcase, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { PAGINAS } from '../seo/paginas.js';
 import { NegocioJsonLd } from '../components/NegocioJsonLd';
+import { FotoTarjeta } from '../components/FotoTarjeta';
 import { ErrorReintento } from '../components/ErrorReintento';
 
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { EffectFade } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/effect-fade';
 
 export const HomePage = () => {
-    const [destacadas, setDestacadas] = useState<Propiedad[]>([]);
+    const [destacadas, setDestacadas] = useState<PropiedadListado[]>([]);
     const [sinDestacadas, setSinDestacadas] = useState(false);
     const [errorCarga, setErrorCarga] = useState(false);
     const [intento, setIntento] = useState(0);
     const navigate = useNavigate();
     
     const [busquedaOperacion, setBusquedaOperacion] = useState("Venta");
+    const [busquedaTipo, setBusquedaTipo] = useState("Todos");
     const [busquedaUbicacion, setBusquedaUbicacion] = useState("");
+    const [barrios, setBarrios] = useState<string[]>([]);
+    const [zonas, setZonas] = useState<{ nombre: string; cantidad: number }[]>([]);
 
     useEffect(() => {
-        getActivas().then((data: Propiedad[]) => {
+        getListado().then((data: PropiedadListado[]) => {
+            // Sugerencias del buscador: barrios y ciudades reales de las propiedades cargadas
+            const lugares = data.flatMap(p => [p.barrio, p.ciudad]).map(l => l?.trim()).filter(Boolean);
+            // Zonas reales del catálogo: el barrio (o la ciudad si no es Paraná y no tiene barrio), con cuántas propiedades hay
+            const conteo = new Map<string, number>();
+            for (const p of data) {
+                const zona = p.barrio?.trim() || (p.ciudad?.trim() && p.ciudad.trim() !== 'Paraná' ? p.ciudad.trim() : '');
+                if (zona) conteo.set(zona, (conteo.get(zona) ?? 0) + 1);
+            }
+            setZonas([...conteo].map(([nombre, cantidad]) => ({ nombre, cantidad }))
+                .sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre, 'es')).slice(0, 10));
+            setBarrios([...new Set(lugares)].sort((a, b) => a.localeCompare(b, 'es')));
             const soloDestacadas = data.filter(p => p.esDestacada === true);
             // Sin destacadas, se muestran las últimas cargadas para que la home no quede vacía
             const lista = soloDestacadas.length > 0 ? soloDestacadas : [...data].sort((a, b) => b.id - a.id);
@@ -36,7 +47,11 @@ export const HomePage = () => {
 
     const handleBuscar = () => {
         const destino = busquedaOperacion === "Venta" ? "/ventas" : "/alquileres";
-        navigate(`${destino}?q=${busquedaUbicacion}`);
+        const params = new URLSearchParams();
+        if (busquedaUbicacion.trim()) params.set("q", busquedaUbicacion.trim());
+        if (busquedaTipo !== "Todos") params.set("tipo", busquedaTipo);
+        const query = params.toString();
+        navigate(query ? `${destino}?${query}` : destino);
     };
 
     return (
@@ -66,6 +81,8 @@ export const HomePage = () => {
                     <div>
                         <label className="block text-xs font-bold text-brand-muted uppercase mb-2">Tipo</label>
                         <select 
+                            value={busquedaTipo}
+                            onChange={(e) => setBusquedaTipo(e.target.value)}
                             className="w-full bg-gray-50 border border-brand-light text-brand-dark rounded-lg p-3 outline-none focus:ring-2 focus:ring-brand-primary transition"
                             aria-label="Seleccionar tipo de propiedad"
                         >
@@ -85,12 +102,16 @@ export const HomePage = () => {
                         <label className="block text-xs font-bold text-brand-muted uppercase mb-2">Ubicación</label>
                         <input 
                             type="text" 
-                            placeholder="Ej: Centro..." 
+                            placeholder="Barrio, ciudad o calle" 
                             value={busquedaUbicacion}
                             onChange={(e) => setBusquedaUbicacion(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") handleBuscar(); }}
+                            list="barrios-home"
+                            autoComplete="off"
                             className="w-full bg-gray-50 border border-brand-light text-brand-dark rounded-lg p-3 outline-none focus:ring-2 focus:ring-brand-primary transition" 
                             aria-label="Ingresar ubicacion"
                         />
+                        <datalist id="barrios-home">{barrios.map(b => <option key={b} value={b} />)}</datalist>
                     </div>
                     <button 
                         onClick={handleBuscar}
@@ -138,7 +159,7 @@ export const HomePage = () => {
                     <div className="flex justify-between items-end mb-12">
                         <div>
                             <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Oportunidades</span>
-                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">{sinDestacadas ? "Últimas propiedades" : "Destacadas del Mes"}</h2>
+                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">{sinDestacadas ? "Últimas propiedades" : "Propiedades destacadas"}</h2>
                         </div>
                     </div>
                     
@@ -154,34 +175,7 @@ export const HomePage = () => {
                                         {prop.estadoOperacion || "Venta"}
                                     </span>
 
-                                    {prop.imagenes && prop.imagenes.length > 0 ? (
-                                        <Swiper
-                                            modules={[EffectFade]}
-                                            effect={'fade'}
-                                            spaceBetween={0}
-                                            slidesPerView={1}
-                                            loop={prop.imagenes.length > 1}
-                                            navigation={false}
-                                            className="h-full w-full"
-                                        >
-                                            {prop.imagenes.map((img) => (
-                                                <SwiperSlide key={img.id}>
-                                                    <img 
-                                                        src={img.url} 
-                                                        alt={prop.titulo}
-                                                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                                        loading="lazy"
-                                                    />
-                                                </SwiperSlide>
-                                            ))}
-                                        </Swiper>
-                                    ) : (
-                                        <img 
-                                            src={prop.imagenDestacada || "/sin-foto.svg"} 
-                                            alt={prop.titulo}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                        />
-                                    )}
+                                    <FotoTarjeta propiedad={prop} sizes="(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 100vw" />
                                 </div>
                                 
                                 <div className="p-5">
@@ -191,7 +185,7 @@ export const HomePage = () => {
                                     </p>
                                     <div className="flex justify-between items-end border-t border-brand-light/20 pt-4">
                                         <span className="text-xl font-bold text-brand-primary">
-                                            {prop.precio > 0 ? `${prop.moneda} ${prop.precio.toLocaleString()}` : "Consultar precio"}
+                                            {prop.precio > 0 ? `${prop.moneda} ${prop.precio.toLocaleString('es-AR')}` : "Consultar precio"}
                                         </span>
                                         <div className="text-xs font-semibold text-brand-secondary bg-brand-light/20 px-2 py-1 rounded">
                                             {prop.ambientes} Amb
@@ -201,6 +195,35 @@ export const HomePage = () => {
                             </Link>
                         ))}
                     </div>
+                </div>
+            </section>
+            {/* Zonas y especialidad (señal local en el contenido principal) */}
+            <section className="py-20 bg-gray-50" aria-labelledby="titulo-zonas">
+                <div className="container mx-auto px-8 md:px-16 lg:px-32 max-w-5xl text-center">
+                    <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Conocemos Paraná</span>
+                    <h2 id="titulo-zonas" className="font-display text-3xl md:text-5xl text-brand-dark mt-2 mb-6">Propiedades en Paraná y alrededores</h2>
+                    <p className="text-brand-muted text-lg leading-relaxed mb-10">
+                        En <strong className="text-brand-dark">Inmobiliaria Bottazzi</strong> nos especializamos en propiedades de Paraná y alrededores:
+                        venta, alquiler y administración de propiedades, con atención personalizada y conocimiento profundo del mercado local.
+                    </p>
+                    {zonas.length > 0 && (
+                        <>
+                            <p className="text-sm font-bold uppercase tracking-widest text-brand-dark mb-4">Zonas donde tenemos propiedades</p>
+                            <ul className="flex flex-wrap justify-center gap-3">
+                                {zonas.map(z => (
+                                    <li key={z.nombre}>
+                                        <Link
+                                            to={`/ventas?q=${encodeURIComponent(z.nombre)}`}
+                                            className="inline-flex items-center gap-2 bg-white border border-brand-light/60 rounded-full px-4 py-2 text-sm font-bold text-brand-dark hover:border-brand-primary hover:text-brand-primary transition"
+                                        >
+                                            <MapPin className="w-4 h-4 text-brand-primary" aria-hidden="true" /> {z.nombre}
+                                            <span className="text-brand-muted font-normal">({z.cantidad})</span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
                 </div>
             </section>
         </div>

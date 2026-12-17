@@ -5,6 +5,7 @@ import { getPropiedadById, enviarMensaje } from '../services/api';
 import { PaginaMensaje, botonPrimario } from '../components/PaginaMensaje';
 import { CampoTrampa } from '../components/CampoTrampa';
 import { esSpam } from '../utils/antispam';
+import { detalleErrorEnvio } from '../utils/errorEnvio';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import { useConsulta } from '../context/consulta';
 import { SITE_URL, whatsappUrl } from '../config/negocio';
@@ -15,6 +16,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { SEO } from '../components/SEO';
 import { seoDePropiedad } from '../seo/propiedadSeo.js';
+import { optimizarCloudinary, srcSetCloudinary } from '../seo/comun.js';
 import { PropiedadJsonLd } from '../components/PropiedadJsonLd';
 
 import { Navigation, Pagination } from 'swiper/modules';
@@ -44,6 +46,20 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
     const [intento, setIntento] = useState(0);
     const [fotoActual, setFotoActual] = useState(1); 
     const [zoomIndex, setZoomIndex] = useState<number | null>(null);
+    const cantidadFotos = propiedad?.imagenes?.length ?? 0;
+
+    // Teclado en el zoom: Escape cierra y las flechas cambian de foto
+    const zoomAbierto = zoomIndex !== null;
+    useEffect(() => {
+        if (!zoomAbierto) return;
+        const alPresionar = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setZoomIndex(null);
+            else if (e.key === 'ArrowLeft') setZoomIndex(i => (i === null || cantidadFotos === 0 ? i : (i - 1 + cantidadFotos) % cantidadFotos));
+            else if (e.key === 'ArrowRight') setZoomIndex(i => (i === null || cantidadFotos === 0 ? i : (i + 1) % cantidadFotos));
+        };
+        window.addEventListener('keydown', alPresionar);
+        return () => window.removeEventListener('keydown', alPresionar);
+    }, [zoomAbierto, cantidadFotos]);
     const [form, setForm] = useState({ nombre: "", telefono: "", email: "", mensaje: "" });
     const [enviando, setEnviando] = useState(false);
     const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
@@ -130,7 +146,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
         if (esSpam(e)) return; // bot: se descarta en silencio
         setEnviando(true);
         setResultado(null);
-        const textoWsp = `CONSULTA POR PROPIEDAD: ${propiedad.titulo}\n\nLink: ${window.location.href}\nNombre: ${form.nombre}\nTel: ${form.telefono}\n\n${form.mensaje}`;
+        const textoWsp = `CONSULTA POR PROPIEDAD: ${propiedad.titulo}\n\nLink: ${window.location.href}\nNombre: ${form.nombre}\nTel: ${form.telefono}${form.mensaje ? `\n\n${form.mensaje}` : ''}`;
 
         try {
             await enviarMensaje({
@@ -142,9 +158,9 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
             toast.success("¡Consulta enviada!");
             setResultado({ ok: true, whatsappUrl: whatsappUrl(textoWsp) });
             setForm({ nombre: "", telefono: "", email: "", mensaje: "" }); 
-        } catch {
-            toast.error("Error al enviar.");
-            setResultado({ ok: false, whatsappUrl: whatsappUrl(textoWsp) });
+        } catch (error) {
+            toast.error("No pudimos enviar tu consulta.");
+            setResultado({ ok: false, whatsappUrl: whatsappUrl(textoWsp), detalle: detalleErrorEnvio(error) });
         } finally { setEnviando(false); }
     };
 
@@ -172,43 +188,47 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
         <div className="min-h-screen bg-white pb-20 pt-24 font-body">
             {/* Modal Zoom  */}
             {zoomIndex !== null && propiedad.imagenes && (
-                <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Galería de fotos ampliadas">
                     {/* Botón Cerrar */}
                     <button 
-                        className="absolute top-6 right-6 text-white/50 hover:text-white z-[110] transition"
+                        className="absolute top-6 right-6 text-white/80 hover:text-white z-[110] transition"
                         onClick={() => setZoomIndex(null)}
+                        aria-label="Cerrar galería"
+                        autoFocus
                     >
-                        <X size={40}/>
+                        <X size={40} aria-hidden="true"/>
                     </button>
 
                     {/* Flecha Izquierda */}
                     <button 
-                        className="absolute left-4 text-white/30 hover:text-white transition p-4 z-[110]"
+                        className="absolute left-4 text-white/70 hover:text-white transition p-4 z-[110]"
                         onClick={(e) => { e.stopPropagation(); navegarZoom(-1); }}
+                        aria-label="Foto anterior"
                     >
-                        <ArrowLeft size={48} />
+                        <ArrowLeft size={48} aria-hidden="true" />
                     </button>
 
                     {/* Imagen Completa */}
                     <div className="w-full h-full flex items-center justify-center p-4 md:p-12" onClick={() => setZoomIndex(null)}>
                         <img 
-                            src={propiedad.imagenes[zoomIndex].url} 
+                            src={optimizarCloudinary(propiedad.imagenes[zoomIndex].url, 'c_limit,f_auto,q_auto,w_1800')} 
                             className="max-w-full max-h-full object-contain shadow-2xl animate-fade-in" 
-                            alt="Zoom" 
+                            alt={`${propiedad.titulo} – foto ${zoomIndex + 1} de ${propiedad.imagenes.length}`} 
                             onClick={(e) => e.stopPropagation()} 
                         />
                     </div>
 
                     {/* Flecha Derecha */}
                     <button 
-                        className="absolute right-4 text-white/30 hover:text-white transition p-4 z-[110]"
+                        className="absolute right-4 text-white/70 hover:text-white transition p-4 z-[110]"
                         onClick={(e) => { e.stopPropagation(); navegarZoom(1); }}
+                        aria-label="Foto siguiente"
                     >
-                        <ArrowLeft size={48} className="rotate-180" />
+                        <ArrowLeft size={48} className="rotate-180" aria-hidden="true" />
                     </button>
 
                     {/* Contador */}
-                    <div className="absolute bottom-10 text-white/50 font-bold tracking-widest uppercase text-xs">
+                    <div className="absolute bottom-10 text-white/80 font-bold tracking-widest uppercase text-xs">
                         Foto {zoomIndex + 1} de {propiedad.imagenes.length}
                     </div>
                 </div>
@@ -252,7 +272,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                             <div className="mt-8 flex flex-col md:flex-row md:items-baseline gap-2 md:gap-4 text-brand-primary">
                                 <div className="flex items-baseline gap-2">
                                     <span className="text-2xl font-body font-light">{propiedad.moneda}</span>
-                                    <span className="text-5xl font-body font-bold tracking-tight">{propiedad.precio > 0 ? `${propiedad.precio.toLocaleString()}` : "Consultar"}</span>
+                                    <span className="text-5xl font-body font-bold tracking-tight">{propiedad.precio > 0 ? `${propiedad.precio.toLocaleString('es-AR')}` : "Consultar"}</span>
                                 </div>
                                 
                                 {/* Etiquetas de Expensas/Tasas para Alquileres */}
@@ -400,7 +420,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                         </div>
 
                         {/* Formulario de Contacto */}
-                        <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
+                        <div id="consulta" className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)] scroll-mt-28">
                             <h2 className="font-display text-xl text-brand-dark mb-6 text-center italic">Me interesa esta propiedad</h2>
                             <form onSubmit={handleSubmit} className="relative space-y-4">
                                 <CampoTrampa />
@@ -418,7 +438,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                                     <Mail className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" />
                                     <input name="email" type="email" placeholder="Email (Opcional)" value={form.email} onChange={handleChange} className={inputClass} />
                                 </div>
-                                <textarea required name="mensaje" rows={3} placeholder="Escribí tu consulta..." value={form.mensaje} onChange={handleChange} className="w-full p-4 rounded-lg border border-brand-light/40 outline-none focus:ring-1 focus:ring-brand-primary/20 transition text-brand-dark resize-none"></textarea>
+                                <textarea name="mensaje" rows={3} placeholder="Mensaje (opcional)" value={form.mensaje} onChange={handleChange} className="w-full p-4 rounded-lg border border-brand-light/40 outline-none focus:ring-1 focus:ring-brand-primary/20 transition text-brand-dark resize-none"></textarea>
                                 {resultado && <ResultadoEnvio resultado={resultado} />}
                                 <button disabled={enviando} className="w-full bg-brand-dark text-white font-bold py-4 rounded-xl hover:bg-brand-primary transition shadow-lg flex items-center justify-center gap-2 uppercase tracking-widest text-lg">
                                     {enviando ? <Loader2 className="animate-spin" /> : <Send className="w-4 h-4" />}
@@ -455,10 +475,18 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                                 {propiedad.imagenes?.length ? propiedad.imagenes.map((img, i) => (
                                 <SwiperSlide key={i} onClick={() => setZoomIndex(i)}>
                                     <img 
-                                        src={img.url} 
+                                        src={optimizarCloudinary(img.url, 'c_limit,f_auto,q_auto,w_1200')} 
+                                        srcSet={srcSetCloudinary(img.url, [800, 1200, 1600])}
+                                        sizes="(min-width: 1024px) 50vw, 100vw"
+                                        width={1200}
+                                        height={900}
                                         className="w-full h-full object-cover transition-transform duration-1000 hover:scale-105 cursor-zoom-in" 
-                                        alt={propiedad.titulo} 
-                                        loading="lazy"
+                                        alt={`${propiedad.titulo} – foto ${i + 1}`}
+                                        tabIndex={0}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoomIndex(i); } }}
+                                        loading={i === 0 ? "eager" : "lazy"}
+                                        fetchPriority={i === 0 ? "high" : "auto"}
+                                        decoding="async"
                                     />
                                 </SwiperSlide>
                                 )) : (

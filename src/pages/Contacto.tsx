@@ -6,6 +6,7 @@ import { PAGINAS } from '../seo/paginas.js';
 import { whatsappUrl, DIRECCION, CIUDAD, TELEFONO_VISIBLE, EMAIL, telUrl, mailtoUrl, HORARIOS } from '../config/negocio';
 import { CampoTrampa } from '../components/CampoTrampa';
 import { esSpam } from '../utils/antispam';
+import { detalleErrorEnvio } from '../utils/errorEnvio';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import toast from 'react-hot-toast';
 
@@ -32,13 +33,13 @@ export const ContactoPage = () => {
             telefono: form.telefono,
             contenido: form.mensaje
         });
-        toast.success("¡Mensaje enviado!");
+        toast.success("¡Consulta enviada!");
         setResultado({ ok: true, whatsappUrl: whatsappUrl(mensajeCompleto) });
         setForm({ nombre: "", apellido: "", email: "", telefono: "", mensaje: "" }); 
-    } catch {
-        toast.error("Error al enviar.");
+    } catch (error) {
+        toast.error("No pudimos enviar tu mensaje.");
         // Se conservan los datos del formulario y se ofrece WhatsApp para no perder la consulta
-        setResultado({ ok: false, whatsappUrl: whatsappUrl(mensajeCompleto) });
+        setResultado({ ok: false, whatsappUrl: whatsappUrl(mensajeCompleto), detalle: detalleErrorEnvio(error) });
     } finally { setEnviando(false); }
   };
 
@@ -107,14 +108,14 @@ export const ContactoPage = () => {
               <CampoTrampa />
               <div className="text-center mb-6">
                   <h2 className="font-display text-2xl text-brand-dark">Envianos un mensaje</h2>
-                  <p className="text-brand-muted text-sm font-body">Te responderemos a la brevedad</p>
+                  <p className="text-brand-muted text-sm font-body">Dejanos tus datos y nos comunicamos con vos. También podés escribirnos por WhatsApp.</p>
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative"><User className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" /><input required name="nombre" placeholder="Nombre" className={inputClass} value={form.nombre} onChange={handleChange} /></div>
-                <div className="relative"><User className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" /><input required name="apellido" placeholder="Apellido" className={inputClass} value={form.apellido} onChange={handleChange} /></div>
+                <div className="relative"><User className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" /><input name="apellido" placeholder="Apellido (opcional)" className={inputClass} value={form.apellido} onChange={handleChange} /></div>
               </div>
-              <div className="relative"><Mail className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" /><input required name="email" type="email" placeholder="Email" className={inputClass} value={form.email} onChange={handleChange} /></div>
+              <div className="relative"><Mail className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" /><input name="email" type="email" placeholder="Email (opcional)" className={inputClass} value={form.email} onChange={handleChange} /></div>
               <div className="relative"><Phone className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" /><input required name="telefono" type="tel" placeholder="Teléfono" className={inputClass} value={form.telefono} onChange={handleChange} /></div>
               <textarea required name="mensaje" rows={4} placeholder="¿En qué podemos ayudarte?" className="w-full bg-gray-50 border border-brand-light/40 rounded-lg p-4 outline-none focus:border-brand-primary transition text-brand-dark resize-none font-body" value={form.mensaje} onChange={handleChange}></textarea>
               
