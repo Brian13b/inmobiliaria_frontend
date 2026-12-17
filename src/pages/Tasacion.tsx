@@ -3,6 +3,11 @@ import { enviarMensaje } from '../services/api';
 import { Calculator, MapPin, Phone, User, Building, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SEO } from '../components/SEO';
+import { PAGINAS } from '../seo/paginas.js';
+import { whatsappUrl } from '../config/negocio';
+import { CampoTrampa } from '../components/CampoTrampa';
+import { esSpam } from '../utils/antispam';
+import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 
 export const Tasacion = () => {
   const [formData, setFormData] = useState({
@@ -13,10 +18,13 @@ export const Tasacion = () => {
   });
 
   const [enviando, setEnviando] = useState(false);
+  const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (esSpam(e)) return; // bot: se descarta en silencio
     setEnviando(true);
+    setResultado(null);
 
     const mensajeTexto = `SOLICITUD DE TASACIÓN\n\nPropiedad: ${formData.tipoInmueble}\nDirección: ${formData.direccion}\nContacto: ${formData.nombre}\nTel: ${formData.telefono}`;
     
@@ -24,19 +32,16 @@ export const Tasacion = () => {
       await enviarMensaje({
           nombre: formData.nombre,
           telefono: formData.telefono,
-          email: "solicitud@tasacion.com",
+          email: "",
           contenido: mensajeTexto
       });
 
-      const numWsp = "5493434160058"; 
-      const urlWsp = `https://wa.me/${numWsp}?text=${encodeURIComponent(mensajeTexto)}`;
-      
       toast.success("¡Solicitud enviada con éxito!");
-      window.open(urlWsp, '_blank');
-      
+      setResultado({ ok: true, whatsappUrl: whatsappUrl(mensajeTexto) });
       setFormData({ nombre: '', telefono: '', direccion: '', tipoInmueble: 'Casa' });
-    } catch (error) {
+    } catch {
         toast.error("Error al procesar la solicitud.");
+        setResultado({ ok: false, whatsappUrl: whatsappUrl(mensajeTexto) });
     } finally {
         setEnviando(false);
     }
@@ -46,10 +51,7 @@ export const Tasacion = () => {
 
   return (
     <div className="min-h-screen bg-white pt-10 pb-20">
-      <SEO 
-        title="Tasación Profesional" 
-        description="¿Querés vender o alquilar tu propiedad? Solicitá una tasación profesional con Inmobiliaria Bottazzi."
-      />
+      <SEO title={PAGINAS['/tasaciones'].title} description={PAGINAS['/tasaciones'].description} />
       
       <section className="py-20 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-1/3 h-full bg-brand-light/10 -skew-x-12 translate-x-1/2 hidden lg:block" />
@@ -59,10 +61,10 @@ export const Tasacion = () => {
               
             <div className="lg:w-1/2 text-brand-dark space-y-8">
                 <span className="text-brand-primary font-bold tracking-[0.3em] uppercase text-sm">Valuaciones Reales</span>
-                <h2 className="font-display text-4xl md:text-5xl lg:text-7xl mt-4 mb-6 leading-tight">
+                <h1 className="font-display text-4xl md:text-5xl lg:text-7xl mt-4 mb-6 leading-tight">
                     Tu propiedad tiene una historia y un valor, <br /> 
                     <span className="italic text-brand-primary/80">nosotros te ayudamos a conocerlo.</span>
-                </h2>
+                </h1>
                 <p className="text-brand-muted text-xl mb-8 leading-relaxed font-body max-w-md">
                     Completá tus datos y nos pondremos en contacto para asesorarte de manera personalizada.
                 </p>
@@ -73,7 +75,8 @@ export const Tasacion = () => {
             </div>
 
             <div className="lg:w-1/2 w-full">
-              <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 space-y-5">
+              <form onSubmit={handleSubmit} className="relative bg-white p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 space-y-5">
+                <CampoTrampa />
                 <div className="relative">
                   <User className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" />
                   <input required type="text" placeholder="Tu nombre" className={inputClass}
@@ -104,6 +107,7 @@ export const Tasacion = () => {
                   </select>
                 </div>
 
+                {resultado && <ResultadoEnvio resultado={resultado} />}
                 <button disabled={enviando} className="w-full bg-brand-dark text-white font-bold py-4 rounded-lg hover:bg-brand-primary transition-all duration-300 shadow-lg flex items-center justify-center gap-2 uppercase tracking-widest text-sm">
                     {enviando ? "ENVIANDO..." : <><Send className="w-4 h-4" /> ENVIAR SOLICITUD</>}
                 </button>

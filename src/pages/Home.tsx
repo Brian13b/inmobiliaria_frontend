@@ -5,6 +5,9 @@ import { getActivas } from '../services/api';
 import { type Propiedad, getTipoLabel } from '../types/propiedad';
 import { Search, Home, Building, Key, Briefcase, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { PAGINAS } from '../seo/paginas.js';
+import { NegocioJsonLd } from '../components/NegocioJsonLd';
+import { ErrorReintento } from '../components/ErrorReintento';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectFade } from 'swiper/modules';
@@ -13,17 +16,23 @@ import 'swiper/css/effect-fade';
 
 export const HomePage = () => {
     const [destacadas, setDestacadas] = useState<Propiedad[]>([]);
+    const [sinDestacadas, setSinDestacadas] = useState(false);
+    const [errorCarga, setErrorCarga] = useState(false);
+    const [intento, setIntento] = useState(0);
     const navigate = useNavigate();
     
     const [busquedaOperacion, setBusquedaOperacion] = useState("Venta");
     const [busquedaUbicacion, setBusquedaUbicacion] = useState("");
 
     useEffect(() => {
-        getActivas().then(data => {
-            const soloDestacadas = data.filter((p: any) => p.esDestacada === true);
-            setDestacadas(soloDestacadas.slice(0, 4)); 
-        });
-    }, []);
+        getActivas().then((data: Propiedad[]) => {
+            const soloDestacadas = data.filter(p => p.esDestacada === true);
+            // Sin destacadas, se muestran las últimas cargadas para que la home no quede vacía
+            const lista = soloDestacadas.length > 0 ? soloDestacadas : [...data].sort((a, b) => b.id - a.id);
+            setSinDestacadas(soloDestacadas.length === 0);
+            setDestacadas(lista.slice(0, 4));
+        }).catch(() => setErrorCarga(true));
+    }, [intento]);
 
     const handleBuscar = () => {
         const destino = busquedaOperacion === "Venta" ? "/ventas" : "/alquileres";
@@ -32,11 +41,11 @@ export const HomePage = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 pb-20 font-body">
-            <SEO 
-                title="Inmobiliaria Bottazzi - Propiedades en Paraná, Entre Ríos" 
-                description="Inmobiliaria Bottazzi: Venta, alquiler y administración de propiedades Paraná. Atención personalizada y experiencia local." 
-            />
+            <SEO title={PAGINAS['/'].title} description={PAGINAS['/'].description} />
             
+            <NegocioJsonLd />
+
+            <h1 className="sr-only">Inmobiliaria Bottazzi: venta y alquiler de propiedades en Paraná, Entre Ríos</h1>
             <Hero />
 
             {/* Buscador Rápido */}
@@ -109,9 +118,9 @@ export const HomePage = () => {
                             <div className="w-16 h-16 bg-brand-light/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-brand-primary transition-colors duration-300">
                                 <item.icon className="w-8 h-8 text-brand-primary group-hover:text-white transition-colors duration-300" />
                             </div>
-                            <h3 className="font-display text-xl font-bold text-brand-dark mb-3 uppercase tracking-wide group-hover:text-brand-primary transition-colors">
+                            <h2 className="font-display text-xl font-bold text-brand-dark mb-3 uppercase tracking-wide group-hover:text-brand-primary transition-colors">
                                 {item.title}
-                            </h3>
+                            </h2>
                             <p className="text-brand-muted text-sm leading-relaxed">
                                 {item.text}
                             </p>
@@ -129,10 +138,11 @@ export const HomePage = () => {
                     <div className="flex justify-between items-end mb-12">
                         <div>
                             <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Oportunidades</span>
-                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">Destacadas del Mes</h2>
+                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">{sinDestacadas ? "Últimas propiedades" : "Destacadas del Mes"}</h2>
                         </div>
                     </div>
                     
+                    {errorCarga && <ErrorReintento mensaje="No pudimos cargar las propiedades. Revisá tu conexión y probá de nuevo." onReintentar={() => { setErrorCarga(false); setIntento(n => n + 1); }} />}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                         {destacadas.map(prop => (
                             <Link to={`/propiedades/${prop.slug}`} key={prop.id} className="bg-white border border-brand-light/20 rounded-xl shadow-sm hover:shadow-2xl transition-all duration-300 group overflow-hidden block">
@@ -167,7 +177,7 @@ export const HomePage = () => {
                                         </Swiper>
                                     ) : (
                                         <img 
-                                            src={prop.imagenDestacada || "https://placehold.co/600x400"} 
+                                            src={prop.imagenDestacada || "/sin-foto.svg"} 
                                             alt={prop.titulo}
                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                         />

@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { getPropiedadById, enviarMensaje } from '../services/api';
+import { PaginaMensaje, botonPrimario } from '../components/PaginaMensaje';
+import { CampoTrampa } from '../components/CampoTrampa';
+import { esSpam } from '../utils/antispam';
+import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
+import { useConsulta } from '../context/consulta';
+import { SITE_URL, whatsappUrl } from '../config/negocio';
 import { type Propiedad } from '../types/propiedad';
 import { MapPin, ArrowLeft, Camera, Copy, X, User, Phone, Mail, Send, Loader2, Ruler, Zap, Droplets, Flame, Wifi, ShieldCheck, Compass, Navigation2, Check, ArrowUpCircle
 } from 'lucide-react'; 
 import { FaWhatsapp } from 'react-icons/fa';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { SEO } from '../components/SEO';
+import { seoDePropiedad } from '../seo/propiedadSeo.js';
+import { PropiedadJsonLd } from '../components/PropiedadJsonLd';
 
 import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -18,45 +27,124 @@ const getEstadoLabel = (e: number) => ["Excelente", "Muy Bueno", "Bueno", "Regul
 const getOrientacionLabel = (o: number) => ["Norte", "Sur", "Este", "Oeste", "Noreste", "Noroeste", "Sudeste", "Sudoeste"][o] || "S/D";
 const getDisposicionLabel = (d: number) => ["Frente", "Contrafrente", "Lateral", "Interno"][d] || "S/D";
 
+type EstadoFicha = 'cargando' | 'ok' | 'no-encontrada' | 'error';
+
+// Se remonta al cambiar de propiedad (key), así cada ficha empieza en "cargando".
 export const PropiedadDetalle = () => {
     const { slug } = useParams();
+    return <FichaPropiedad key={slug} slug={slug} />;
+};
+
+const FichaPropiedad = ({ slug }: { slug?: string }) => {
+    const { pathname } = useLocation();
+    const navigate = useNavigate();
+    const { setConsulta } = useConsulta();
     const [propiedad, setPropiedad] = useState<Propiedad | null>(null);
-    const [_loading, setLoading] = useState(true);
+    const [estado, setEstado] = useState<EstadoFicha>(slug ? 'cargando' : 'no-encontrada');
+    const [intento, setIntento] = useState(0);
     const [fotoActual, setFotoActual] = useState(1); 
     const [zoomIndex, setZoomIndex] = useState<number | null>(null);
     const [form, setForm] = useState({ nombre: "", telefono: "", email: "", mensaje: "" });
     const [enviando, setEnviando] = useState(false);
+    const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
 
     useEffect(() => {
-        if (slug) getPropiedadById(slug).then(setPropiedad).finally(() => setLoading(false));
-    }, [slug]);
+        if (!slug) return;
+        let activo = true;
+        getPropiedadById(slug)
+            .then((data: Propiedad) => {
+                if (!activo) return;
+                // URL vieja (otro slug o solo el ID): se redirige a la dirección canónica de la propiedad
+                if (data.slug && data.slug !== slug) {
+                    navigate(`/propiedades/${encodeURIComponent(data.slug)}${window.location.search}`, { replace: true });
+                    return;
+                }
+                setPropiedad(data);
+                setEstado('ok');
+                // El botón flotante de WhatsApp usa estos datos para armar su mensaje
+                setConsulta({
+                    path: pathname,
+                    titulo: data.titulo,
+                    url: `${SITE_URL}/propiedades/${encodeURIComponent(data.slug || slug)}`,
+                });
+            })
+            .catch((err) => {
+                if (!activo) return;
+                setPropiedad(null);
+                setEstado(axios.isAxiosError(err) && err.response?.status === 404 ? 'no-encontrada' : 'error');
+            });
+        return () => { activo = false; };
+    }, [slug, intento, pathname, setConsulta, navigate]);
 
-    if (!propiedad) return <div className="pt-32 text-center font-body text-brand-muted uppercase tracking-widest animate-pulse">Cargando detalles...</div>;
+    const reintentar = () => {
+        setEstado('cargando');
+        setIntento((n) => n + 1);
+    };
+
+    if (estado === 'cargando') {
+        return (
+            <div role="status" aria-live="polite" className="min-h-screen flex flex-col items-center justify-center bg-white font-body">
+                <Loader2 className="w-12 h-12 text-brand-primary animate-spin mb-4" />
+                <p className="text-xs uppercase tracking-[0.3em] text-brand-muted animate-pulse">Cargando propiedad...</p>
+            </div>
+        );
+    }
+
+    if (estado === 'no-encontrada') {
+        return (
+            <PaginaMensaje
+                seoTitle="Propiedad no disponible | Inmobiliaria Bottazzi"
+                codigo="Propiedad no disponible"
+                titulo="Esta propiedad ya no está disponible"
+                mensaje="Puede que se haya vendido o alquilado, o que el enlace no sea correcto. Mirá otras opciones o consultanos y te ayudamos a encontrar lo que buscás."
+            >
+                <a href={whatsappUrl('Hola, el enlace de una propiedad no funciona. ¿Me pueden ayudar a encontrar opciones similares?')} target="_blank" rel="noopener noreferrer" className={botonPrimario}>Consultar por WhatsApp</a>
+            </PaginaMensaje>
+        );
+    }
+
+    if (estado === 'error' || !propiedad) {
+        return (
+            <PaginaMensaje
+                seoTitle="No pudimos cargar la propiedad | Inmobiliaria Bottazzi"
+                codigo="Error de conexión"
+                titulo="No pudimos cargar la propiedad"
+                mensaje="Hubo un problema al cargar los datos. Revisá tu conexión y probá de nuevo en unos segundos."
+            >
+                <button type="button" onClick={reintentar} className={botonPrimario}>Reintentar</button>
+            </PaginaMensaje>
+        );
+    }
 
     const totalFotos = propiedad.imagenes?.length || 1;
-    
-    const handleSubmit = async (e: React.FormEvent) => {
+
+    // Metadatos SEO (los mismos que usa el prerender)
+    const { title: seoTitle, description: seoDescripcion, image: seoImagen } = seoDePropiedad(propiedad);
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (esSpam(e)) return; // bot: se descarta en silencio
         setEnviando(true);
+        setResultado(null);
         const textoWsp = `CONSULTA POR PROPIEDAD: ${propiedad.titulo}\n\nLink: ${window.location.href}\nNombre: ${form.nombre}\nTel: ${form.telefono}\n\n${form.mensaje}`;
 
         try {
             await enviarMensaje({
                 nombre: form.nombre,
                 telefono: form.telefono,
-                email: form.email || "consulta@web.com",
+                email: form.email,
                 contenido: textoWsp
             });
-            const numWsp = "5493434160058"; 
-            window.open(`https://wa.me/${numWsp}?text=${encodeURIComponent(textoWsp)}`, '_blank');
             toast.success("¡Consulta enviada!");
+            setResultado({ ok: true, whatsappUrl: whatsappUrl(textoWsp) });
             setForm({ nombre: "", telefono: "", email: "", mensaje: "" }); 
-        } catch (error) {
+        } catch {
             toast.error("Error al enviar.");
+            setResultado({ ok: false, whatsappUrl: whatsappUrl(textoWsp) });
         } finally { setEnviando(false); }
     };
 
@@ -127,11 +215,12 @@ export const PropiedadDetalle = () => {
             )}
 
              <SEO
-                title={propiedad.titulo}
-                description={`Oportunidad en ${propiedad.estadoOperacion}: ${propiedad.tipo} en ${propiedad.direccion}. ${propiedad.ambientes} ambientes. Precio: ${propiedad.moneda} ${propiedad.precio}.`}
-                image={propiedad.imagenes?.[0]?.url || undefined}
-                keywords={`${propiedad.tipo}, ${propiedad.estadoOperacion}, ${propiedad.ciudad}, inmobiliaria bottazzi`}
+                title={seoTitle}
+                description={seoDescripcion}
+                image={seoImagen}
+                path={propiedad.slug ? `/propiedades/${encodeURIComponent(propiedad.slug)}` : undefined}
             />
+            <PropiedadJsonLd propiedad={propiedad} path={propiedad.slug ? `/propiedades/${encodeURIComponent(propiedad.slug)}` : pathname} />
 
             {/* Breadcrumb / Back */}
             <div className="container mx-auto px-8 md:px-16 lg:px-32 mb-6 text-xs uppercase font-bold tracking-widest">
@@ -199,7 +288,7 @@ export const PropiedadDetalle = () => {
 
                         {/* Descripción */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-body text-2xl text-brand-dark mb-4 uppercase tracking-wider italic">Descripción</h3>
+                            <h2 className="font-body text-2xl text-brand-dark mb-4 uppercase tracking-wider italic">Descripción</h2>
                             <p className="text-brand-muted leading-relaxed whitespace-pre-line font-body text-lg border-l-2 border-brand-light/30 pl-6 italic">
                                 {propiedad.descripcion}
                             </p>
@@ -207,7 +296,7 @@ export const PropiedadDetalle = () => {
 
                         {/* Detalles Técnicos */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-body text-2xl text-brand-dark mb-6 uppercase tracking-wider italic">Detalles</h3>
+                            <h2 className="font-body text-2xl text-brand-dark mb-6 uppercase tracking-wider italic">Detalles</h2>
                             
                             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-y-8 gap-x-4">
                                 <div className="text-center group">
@@ -262,7 +351,7 @@ export const PropiedadDetalle = () => {
 
                         {/* Ambientes / Comodidades */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">Ambientes</h3>
+                            <h2 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">Ambientes</h2>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 {[
                                     { val: propiedad.tieneCocina, label: 'Cocina' },
@@ -285,9 +374,9 @@ export const PropiedadDetalle = () => {
 
                         {/* Servicios */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">
+                            <h2 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">
                                 <Zap size={20} className="text-brand-primary"/> Servicios
-                            </h3>
+                            </h2>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                                 {[
                                     { val: propiedad.tieneLuz, label: 'Electricidad', icon: Zap },
@@ -312,8 +401,9 @@ export const PropiedadDetalle = () => {
 
                         {/* Formulario de Contacto */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-display text-xl text-brand-dark mb-6 text-center italic">Me interesa esta propiedad</h3>
-                            <form onSubmit={handleSubmit} className="space-y-4">
+                            <h2 className="font-display text-xl text-brand-dark mb-6 text-center italic">Me interesa esta propiedad</h2>
+                            <form onSubmit={handleSubmit} className="relative space-y-4">
+                                <CampoTrampa />
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="relative">
                                         <User className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" />
@@ -329,6 +419,7 @@ export const PropiedadDetalle = () => {
                                     <input name="email" type="email" placeholder="Email (Opcional)" value={form.email} onChange={handleChange} className={inputClass} />
                                 </div>
                                 <textarea required name="mensaje" rows={3} placeholder="Escribí tu consulta..." value={form.mensaje} onChange={handleChange} className="w-full p-4 rounded-lg border border-brand-light/40 outline-none focus:ring-1 focus:ring-brand-primary/20 transition text-brand-dark resize-none"></textarea>
+                                {resultado && <ResultadoEnvio resultado={resultado} />}
                                 <button disabled={enviando} className="w-full bg-brand-dark text-white font-bold py-4 rounded-xl hover:bg-brand-primary transition shadow-lg flex items-center justify-center gap-2 uppercase tracking-widest text-lg">
                                     {enviando ? <Loader2 className="animate-spin" /> : <Send className="w-4 h-4" />}
                                     {enviando ? "ENVIANDO..." : "ENVIAR CONSULTA"}
@@ -371,7 +462,7 @@ export const PropiedadDetalle = () => {
                                     />
                                 </SwiperSlide>
                                 )) : (
-                                    <SwiperSlide><img src="https://placehold.co/800x1200?text=Consultar+Fotos" className="w-full h-full object-cover" alt="S/D" /></SwiperSlide>
+                                    <SwiperSlide><img src="/sin-foto.svg" className="w-full h-full object-cover" alt="Fotos próximamente" /></SwiperSlide>
                                 )}
                             </Swiper>
                         </div>

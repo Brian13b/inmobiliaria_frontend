@@ -8,12 +8,17 @@ import { EffectFade } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/effect-fade';
 import { SEO } from '../components/SEO';
+import { PAGINAS } from '../seo/paginas.js';
+import { ListadoJsonLd } from '../components/ListadoJsonLd';
+import { ErrorReintento } from '../components/ErrorReintento';
 
 export const VentasPage = () => {
   const [propiedades, setPropiedades] = useState<Propiedad[]>([]);
   const [filtradas, setFiltradas] = useState<Propiedad[]>([]);
   const location = useLocation();
   const [_loading, setLoading] = useState(true);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const [intento, setIntento] = useState(0);
 
   const [filtroTexto, setFiltroTexto] = useState("");
   const [filtroTipo, setFiltroTipo] = useState("Todos");
@@ -33,10 +38,10 @@ export const VentasPage = () => {
         const ventas = data.filter((p: any) => p.estadoOperacion === "Venta" || !p.estadoOperacion);
         setPropiedades(ventas);
         setFiltradas(ventas);
-    }).finally(() => {
+    }).catch(() => setErrorCarga(true)).finally(() => {
         setLoading(false);
     });
-  }, [location]);
+  }, [location, intento]);
 
   useEffect(() => {
     let resultado = propiedades;
@@ -81,7 +86,8 @@ export const VentasPage = () => {
   
   return (
     <div className="min-h-screen bg-gray-50 pt-32 pb-12 font-body">
-        <SEO title="Propiedades en Venta" description="Explorá nuestro catálogo exclusivo de propiedades en venta." />
+        <SEO title={PAGINAS['/ventas'].title} description={PAGINAS['/ventas'].description} />
+        {propiedades.length > 0 && <ListadoJsonLd nombre="Propiedades en venta" path="/ventas" propiedades={propiedades} />}
 
         <div className="container mx-auto px-6 md:px-12 lg:px-24">
             <div className="flex flex-col lg:flex-row gap-8">
@@ -90,9 +96,9 @@ export const VentasPage = () => {
                 <aside className="lg:w-1/4">
                     <div className="bg-white p-8 rounded-2xl shadow-xl border border-brand-light/20 sticky top-32">
                         <div className="flex justify-between items-center mb-8">
-                            <h3 className="font-display text-xl text-brand-dark flex items-center gap-2">
+                            <p className="font-display text-xl text-brand-dark flex items-center gap-2">
                                 <Filter className="w-5 h-5 text-brand-primary" /> Filtros
-                            </h3>
+                            </p>
                             <button 
                                 onClick={() => {setFiltroTexto(""); setFiltroTipo("Todos"); setPrecioMin(""); setPrecioMax(""); setDormitorios("Cualquiera");}} 
                                 className="text-[14px] uppercase tracking-widest text-brand-primary font-bold hover:opacity-70 transition"
@@ -176,11 +182,12 @@ export const VentasPage = () => {
                         {filtradas.map(prop => (
                             <Link to={`/propiedades/${prop.slug}`} key={prop.id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 border border-brand-light/10 overflow-hidden group flex flex-col">
                                 <div className="h-64 relative overflow-hidden shrink-0">
+                                    {prop.imagenes && prop.imagenes.length > 0 ? (
                                     <Swiper 
                                         modules={[EffectFade]} 
                                         effect={'fade'} 
                                         slidesPerView={1} 
-                                        loop={true}
+                                        loop={prop.imagenes.length > 1}
                                         navigation={false} 
                                         className="h-full w-full"
                                     >
@@ -195,6 +202,9 @@ export const VentasPage = () => {
                                             </SwiperSlide>
                                         ))}
                                     </Swiper>
+                                    ) : (
+                                        <img src="/sin-foto.svg" alt={prop.titulo} className="w-full h-full object-cover" loading="lazy" />
+                                    )}
                                     
                                     <div className="absolute top-4 left-4 z-10"> 
                                         <span className="bg-white/95 backdrop-blur-md px-3 py-1 rounded text-[10px] font-bold text-brand-dark uppercase tracking-[0.1em] shadow-sm border border-brand-light/20">
@@ -230,7 +240,8 @@ export const VentasPage = () => {
                             </Link>
                         ))}
                     </div>
-                    {filtradas.length === 0 && (
+                    {errorCarga && <ErrorReintento mensaje="No pudimos cargar las propiedades. Revisá tu conexión y probá de nuevo." onReintentar={() => { setErrorCarga(false); setIntento(n => n + 1); }} />}
+                    {!errorCarga && filtradas.length === 0 && (
                         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-brand-light/40">
                             <p className="text-brand-muted font-body text-xl italic">No encontramos propiedades que coincidan con tu búsqueda.</p>
                         </div>
