@@ -5,6 +5,7 @@ import { getTipoLabel, type PropiedadListado } from '../types/propiedad';
 import { Filter, Search, MapPin, Bed, Bath, Car, ChevronDown, Loader2 } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { PAGINAS } from '../seo/paginas.js';
+import { CampoUbicacion } from '../components/CampoUbicacion';
 import { FotoTarjeta } from '../components/FotoTarjeta';
 import { ListadoJsonLd } from '../components/ListadoJsonLd';
 import { ErrorReintento } from '../components/ErrorReintento';
@@ -126,18 +127,15 @@ export const ListadoPropiedades = ({ operacion }: { operacion: 'Venta' | 'Alquil
                         <div className="space-y-6">
                             <div>
                                 <label className="text-[14px] font-bold text-brand-muted uppercase mb-2 block tracking-widest">Ubicación</label>
-                                <div className="relative">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted w-4 h-4" />
-                                    <input 
-                                        type="text" 
-                                        placeholder="Ciudad o calle..." 
-                                        className="w-full pl-9 pr-3 py-2.5 border border-brand-light/50 rounded-lg text-sm focus:ring-1 focus:ring-brand-primary outline-none transition bg-gray-50"
-                                        value={filtroTexto}
-                                        onChange={e => actualizar({ q: e.target.value })}
-                                        list="barrios-lista"
-                                    />
-                                    <datalist id="barrios-lista">{barrios.map(b => <option key={b} value={b} />)}</datalist>
-                                </div>
+                                <CampoUbicacion
+                                    value={filtroTexto}
+                                    onChange={v => actualizar({ q: v })}
+                                    opciones={barrios}
+                                    placeholder="Barrio, ciudad o calle..."
+                                    ariaLabel="Ubicación"
+                                    icono={<Search className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted w-4 h-4" aria-hidden="true" />}
+                                    claseInput="w-full pl-9 py-2.5 border border-brand-light/50 rounded-lg text-sm focus:ring-1 focus:ring-brand-primary outline-none transition bg-gray-50"
+                                />
                             </div>
 
                             <div>
