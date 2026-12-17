@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -30,12 +30,20 @@ const Cargando = () => (
     </div>
 );
 
+// Al cambiar de página se vuelve arriba (React Router mantiene la posición de scroll anterior)
+const ScrollAlInicio = () => {
+    const { pathname } = useLocation();
+    useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+    return null;
+};
+
 const Layout = ({ children }: { children: React.ReactNode }) => {
     const location = useLocation();
     const esAdmin = location.pathname.startsWith('/admin') || location.pathname === '/login';
 
     return (
         <>
+            <ScrollAlInicio />
             {!esAdmin && <Navbar />}
             {!esAdmin && <WhatsAppButton />}
             {children}
