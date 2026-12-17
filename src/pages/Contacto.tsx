@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { MapPin, Phone, Mail, Send, Loader2, User } from 'lucide-react';
+import { MapPin, Phone, Mail, Send, Loader2, User, Clock } from 'lucide-react';
 import { enviarMensaje } from '../services/api';
 import { SEO } from '../components/SEO';
-import { whatsappUrl } from '../config/negocio';
+import { whatsappUrl, DIRECCION, CIUDAD, TELEFONO_VISIBLE, EMAIL, telUrl, mailtoUrl, HORARIOS } from '../config/negocio';
+import { CampoTrampa, esSpam } from '../components/CampoTrampa';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import toast from 'react-hot-toast';
 
@@ -15,8 +16,9 @@ export const ContactoPage = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (esSpam(e)) return; // bot: se descarta en silencio
     setEnviando(true);
     setResultado(null);
     const mensajeCompleto = `CONSULTA WEB\n\nNombre: ${form.nombre} ${form.apellido}\nEmail: ${form.email}\nTel: ${form.telefono}\n\n${form.mensaje}`;
@@ -56,15 +58,18 @@ export const ContactoPage = () => {
             
             <div className="space-y-6">
               {[
-                { icon: MapPin, title: "Oficina", text: "Av. Churruarín 77, Paraná" },
-                { icon: Phone, title: "WhatsApp", text: "+54 9 343 416-0058" },
-                { icon: Mail, title: "Email", text: "bottazzinegociosinmobiliarios@gmail.com" }
+                { icon: MapPin, title: "Oficina", text: `${DIRECCION}, ${CIUDAD}`, href: "https://maps.app.goo.gl/ju1gJYCtHrYJmoy49" },
+                { icon: Phone, title: "WhatsApp", text: TELEFONO_VISIBLE, href: telUrl },
+                { icon: Mail, title: "Email", text: EMAIL, href: mailtoUrl },
+                ...(HORARIOS.length > 0 ? [{ icon: Clock, title: "Horarios", text: HORARIOS.map(h => `${h.dias}: ${h.horas}`).join(" · "), href: undefined as string | undefined }] : [])
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-5 p-4 rounded-2xl border border-gray-100 hover:border-brand-light transition-colors overflow-auto">
                   <div className="bg-brand-light/20 p-3 rounded-xl"><item.icon className="w-6 h-6 text-brand-primary" /></div>
                   <div>
                     <p className="text-lg font-bold text-brand-muted uppercase tracking-widest">{item.title}</p>
-                    <p className="text-brand-dark font-medium">{item.text}</p>
+                    {item.href
+                      ? <a href={item.href} {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="text-brand-dark font-medium hover:text-brand-primary transition-colors">{item.text}</a>
+                      : <p className="text-brand-dark font-medium">{item.text}</p>}
                   </div>
                 </div>
               ))}
@@ -96,7 +101,8 @@ export const ContactoPage = () => {
 
           {/* Formulario */}
           <div className="lg:sticky lg:top-32">
-            <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 space-y-4">
+            <form onSubmit={handleSubmit} className="relative bg-white p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 space-y-4">
+              <CampoTrampa />
               <div className="text-center mb-6">
                   <h2 className="font-display text-2xl text-brand-dark">Envianos un mensaje</h2>
                   <p className="text-brand-muted text-sm font-body">Te responderemos a la brevedad</p>

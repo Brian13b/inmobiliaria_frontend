@@ -3,6 +3,7 @@ import { useParams, Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { getPropiedadById, enviarMensaje } from '../services/api';
 import { PaginaMensaje, botonPrimario } from '../components/PaginaMensaje';
+import { CampoTrampa, esSpam } from '../components/CampoTrampa';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import { useConsulta } from '../context/consulta';
 import { SITE_URL, whatsappUrl } from '../config/negocio';
@@ -127,8 +128,9 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
     ].filter(Boolean).join(', ');
     const seoDescripcion = `${seoTipo} en ${seoOperacion} en ${propiedad.direccion ? `${propiedad.direccion.trim()}, ` : ''}${seoZona}. ${seoDetalles}. Ficha completa y fotos en Inmobiliaria Bottazzi.`;
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (esSpam(e)) return; // bot: se descarta en silencio
         setEnviando(true);
         setResultado(null);
         const textoWsp = `CONSULTA POR PROPIEDAD: ${propiedad.titulo}\n\nLink: ${window.location.href}\nNombre: ${form.nombre}\nTel: ${form.telefono}\n\n${form.mensaje}`;
@@ -402,7 +404,8 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                         {/* Formulario de Contacto */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
                             <h2 className="font-display text-xl text-brand-dark mb-6 text-center italic">Me interesa esta propiedad</h2>
-                            <form onSubmit={handleSubmit} className="space-y-4">
+                            <form onSubmit={handleSubmit} className="relative space-y-4">
+                                <CampoTrampa />
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="relative">
                                         <User className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" />

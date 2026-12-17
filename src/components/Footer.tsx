@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Instagram, Facebook, Phone, Mail, MapPin } from 'lucide-react';
+import { DIRECCION_COMPLETA, TELEFONO_VISIBLE, EMAIL, telUrl, mailtoUrl, INSTAGRAM_URL, FACEBOOK_URL, HORARIOS } from '../config/negocio';
+import { Instagram, Facebook, Phone, Mail, MapPin, Clock } from 'lucide-react';
 
 export const Footer = () => {
   return (
@@ -11,9 +12,15 @@ export const Footer = () => {
             <p className="gap-3">
               En <strong>Inmobiliaria Bottazzi</strong> nos especializamos en propiedades de Paraná y alrededores. Venta, alquiler y administración de propiedades con atención personalizada y conocimiento profundo del mercado local.
             </p>
-            <p className="flex items-center gap-3"><MapPin className="w-4 h-4 text-brand-light" /> Av. Churruarín 77, Paraná, Entre Ríos</p>
-            <p className="flex items-center gap-3"><Phone className="w-4 h-4 text-brand-light" /> +54 9 343 416-0058</p>
-            <p className="flex items-center gap-3"><Mail className="w-4 h-4 text-brand-light" /> bottazzinegociosinmobiliarios@gmail.com</p>
+            <p className="flex items-center gap-3"><MapPin className="w-4 h-4 text-brand-light" /> {DIRECCION_COMPLETA}</p>
+            <p className="flex items-center gap-3"><Phone className="w-4 h-4 text-brand-light" /> <a href={telUrl} className="hover:text-white transition">{TELEFONO_VISIBLE}</a></p>
+            <p className="flex items-center gap-3"><Mail className="w-4 h-4 text-brand-light" /> <a href={mailtoUrl} className="hover:text-white transition break-all">{EMAIL}</a></p>
+            {HORARIOS.length > 0 && (
+              <div className="flex items-start gap-3">
+                <Clock className="w-4 h-4 text-brand-light mt-1" />
+                <ul>{HORARIOS.map(h => <li key={h.dias}>{h.dias}: {h.horas}</li>)}</ul>
+              </div>
+            )}
           </div>
         </div>
 
@@ -31,10 +38,10 @@ export const Footer = () => {
         <div className="flex flex-col items-center md:items-end">
           <h2 className="font-display text-2xl mb-6 text-white border-b border-brand-light/20 pb-2 w-full text-center md:text-right">Redes</h2>
           <div className="flex gap-4 mb-6">
-            <a href="https://www.instagram.com/bottazzi.inmobiliaria/?hl=es" aria-label="Instagram de Inmobiliaria Bottazzi" target="_blank" rel="noopener noreferrer" className="bg-white/10 p-3 rounded-full hover:bg-brand-light hover:text-brand-primary transition shadow-xl">
+            <a href={INSTAGRAM_URL} aria-label="Instagram de Inmobiliaria Bottazzi" target="_blank" rel="noopener noreferrer" className="bg-white/10 p-3 rounded-full hover:bg-brand-light hover:text-brand-primary transition shadow-xl">
                 <Instagram className="w-5 h-5" />
             </a>
-            <a href="https://www.facebook.com/profile.php?id=61587856713778" aria-label="Facebook de Inmobiliaria Bottazzi" target="_blank" rel="noopener noreferrer" className="bg-white/10 p-3 rounded-full hover:bg-brand-light hover:text-brand-primary transition shadow-xl">
+            <a href={FACEBOOK_URL} aria-label="Facebook de Inmobiliaria Bottazzi" target="_blank" rel="noopener noreferrer" className="bg-white/10 p-3 rounded-full hover:bg-brand-light hover:text-brand-primary transition shadow-xl">
                 <Facebook className="w-5 h-5" />
             </a>
           </div>

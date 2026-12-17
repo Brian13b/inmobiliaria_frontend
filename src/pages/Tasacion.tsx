@@ -4,6 +4,7 @@ import { Calculator, MapPin, Phone, User, Building, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SEO } from '../components/SEO';
 import { whatsappUrl } from '../config/negocio';
+import { CampoTrampa, esSpam } from '../components/CampoTrampa';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 
 export const Tasacion = () => {
@@ -17,8 +18,9 @@ export const Tasacion = () => {
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (esSpam(e)) return; // bot: se descarta en silencio
     setEnviando(true);
     setResultado(null);
 
@@ -74,7 +76,8 @@ export const Tasacion = () => {
             </div>
 
             <div className="lg:w-1/2 w-full">
-              <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 space-y-5">
+              <form onSubmit={handleSubmit} className="relative bg-white p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 space-y-5">
+                <CampoTrampa />
                 <div className="relative">
                   <User className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" />
                   <input required type="text" placeholder="Tu nombre" className={inputClass}

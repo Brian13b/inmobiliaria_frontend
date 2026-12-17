@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 
-import { SITE_URL, NOMBRE_MARCA } from '../config/negocio';
+import { SITE_URL, NOMBRE_MARCA, TELEFONO_TEL, EMAIL, DIRECCION, CIUDAD, PROVINCIA, INSTAGRAM_URL, FACEBOOK_URL } from '../config/negocio';
 
 // Datos estructurados (schema.org) de la inmobiliaria para Google.
 // Los datos de contacto son los mismos que se muestran en el pie y en /contacto.
@@ -18,13 +18,13 @@ const datosEstructurados = {
             "logo": `${SITE_URL}/logo-claro-sin-fondo.png`,
             "image": `${SITE_URL}/og-default.jpg`,
             "description": "Inmobiliaria en Paraná, Entre Ríos: venta, alquiler, tasación y administración de propiedades.",
-            "telephone": "+5493434160058",
-            "email": "bottazzinegociosinmobiliarios@gmail.com",
+            "telephone": TELEFONO_TEL,
+            "email": EMAIL,
             "address": {
                 "@type": "PostalAddress",
-                "streetAddress": "Av. Churruarín 77",
-                "addressLocality": "Paraná",
-                "addressRegion": "Entre Ríos",
+                "streetAddress": DIRECCION,
+                "addressLocality": CIUDAD,
+                "addressRegion": PROVINCIA,
                 "addressCountry": "AR"
             },
             "areaServed": [
@@ -33,8 +33,8 @@ const datosEstructurados = {
                 { "@type": "City", "name": "Piedras Blancas" }
             ],
             "sameAs": [
-                "https://www.instagram.com/bottazzi.inmobiliaria/",
-                "https://www.facebook.com/profile.php?id=61587856713778"
+                INSTAGRAM_URL,
+                FACEBOOK_URL
             ]
         },
         {
