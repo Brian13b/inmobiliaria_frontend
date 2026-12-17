@@ -145,6 +145,7 @@ export const PropiedadDetalle = () => {
                 title={seoTitle}
                 description={seoDescripcion}
                 image={propiedad.imagenes?.[0]?.url || undefined}
+                path={propiedad.slug ? `/propiedades/${encodeURIComponent(propiedad.slug)}` : undefined}
             />
 
             {/* Breadcrumb / Back */}
