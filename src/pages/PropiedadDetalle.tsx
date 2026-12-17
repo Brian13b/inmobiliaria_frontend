@@ -3,6 +3,7 @@ import { useParams, Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { getPropiedadById, enviarMensaje } from '../services/api';
 import { PaginaMensaje, botonPrimario } from '../components/PaginaMensaje';
+import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import { useConsulta } from '../context/consulta';
 import { SITE_URL, whatsappUrl } from '../config/negocio';
 import { type Propiedad, getTipoLabel } from '../types/propiedad';
@@ -40,6 +41,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
     const [zoomIndex, setZoomIndex] = useState<number | null>(null);
     const [form, setForm] = useState({ nombre: "", telefono: "", email: "", mensaje: "" });
     const [enviando, setEnviando] = useState(false);
+    const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -128,20 +130,22 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setEnviando(true);
+        setResultado(null);
         const textoWsp = `CONSULTA POR PROPIEDAD: ${propiedad.titulo}\n\nLink: ${window.location.href}\nNombre: ${form.nombre}\nTel: ${form.telefono}\n\n${form.mensaje}`;
 
         try {
             await enviarMensaje({
                 nombre: form.nombre,
                 telefono: form.telefono,
-                email: form.email || "consulta@web.com",
+                email: form.email,
                 contenido: textoWsp
             });
-            window.open(whatsappUrl(textoWsp), '_blank');
             toast.success("¡Consulta enviada!");
+            setResultado({ ok: true, whatsappUrl: whatsappUrl(textoWsp) });
             setForm({ nombre: "", telefono: "", email: "", mensaje: "" }); 
-        } catch (error) {
+        } catch {
             toast.error("Error al enviar.");
+            setResultado({ ok: false, whatsappUrl: whatsappUrl(textoWsp) });
         } finally { setEnviando(false); }
     };
 
@@ -414,6 +418,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                                     <input name="email" type="email" placeholder="Email (Opcional)" value={form.email} onChange={handleChange} className={inputClass} />
                                 </div>
                                 <textarea required name="mensaje" rows={3} placeholder="Escribí tu consulta..." value={form.mensaje} onChange={handleChange} className="w-full p-4 rounded-lg border border-brand-light/40 outline-none focus:ring-1 focus:ring-brand-primary/20 transition text-brand-dark resize-none"></textarea>
+                                {resultado && <ResultadoEnvio resultado={resultado} />}
                                 <button disabled={enviando} className="w-full bg-brand-dark text-white font-bold py-4 rounded-xl hover:bg-brand-primary transition shadow-lg flex items-center justify-center gap-2 uppercase tracking-widest text-lg">
                                     {enviando ? <Loader2 className="animate-spin" /> : <Send className="w-4 h-4" />}
                                     {enviando ? "ENVIANDO..." : "ENVIAR CONSULTA"}

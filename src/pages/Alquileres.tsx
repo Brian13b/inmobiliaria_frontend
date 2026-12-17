@@ -4,6 +4,7 @@ import { getActivas } from '../services/api';
 import { getTipoLabel, type Propiedad, TipoPropiedad } from '../types/propiedad';
 import { Filter, Search, MapPin, Bed, Bath, Car, ChevronDown, Loader2 } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { ErrorReintento } from '../components/ErrorReintento';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectFade } from 'swiper/modules';
 import 'swiper/css';
@@ -14,6 +15,8 @@ export const AlquileresPage = () => {
   const [filtradas, setFiltradas] = useState<Propiedad[]>([]);
   const location = useLocation();
   const [_loading, setLoading] = useState(true);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const [intento, setIntento] = useState(0);
 
   const [filtroTexto, setFiltroTexto] = useState("");
   const [filtroTipo, setFiltroTipo] = useState("Todos");
@@ -33,10 +36,10 @@ export const AlquileresPage = () => {
         const alquileres = data.filter((p: any) => p.estadoOperacion === "Alquiler");
         setPropiedades(alquileres);
         setFiltradas(alquileres);
-    }).finally(() => {
+    }).catch(() => setErrorCarga(true)).finally(() => {
         setLoading(false)
     });
-  }, [location]);
+  }, [location, intento]);
 
   useEffect(() => {
     let resultado = propiedades;
@@ -233,7 +236,8 @@ export const AlquileresPage = () => {
                             </Link>
                         ))}
                     </div>
-                    {filtradas.length === 0 && (
+                    {errorCarga && <ErrorReintento mensaje="No pudimos cargar las propiedades. Revisá tu conexión y probá de nuevo." onReintentar={() => { setErrorCarga(false); setIntento(n => n + 1); }} />}
+                    {!errorCarga && filtradas.length === 0 && (
                         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-brand-light/40">
                             <p className="text-brand-muted font-body text-xl italic">No encontramos propiedades que coincidan con tu búsqueda.</p>
                         </div>

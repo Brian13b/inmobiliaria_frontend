@@ -4,6 +4,7 @@ import { Calculator, MapPin, Phone, User, Building, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SEO } from '../components/SEO';
 import { whatsappUrl } from '../config/negocio';
+import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 
 export const Tasacion = () => {
   const [formData, setFormData] = useState({
@@ -14,10 +15,12 @@ export const Tasacion = () => {
   });
 
   const [enviando, setEnviando] = useState(false);
+  const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnviando(true);
+    setResultado(null);
 
     const mensajeTexto = `SOLICITUD DE TASACIÓN\n\nPropiedad: ${formData.tipoInmueble}\nDirección: ${formData.direccion}\nContacto: ${formData.nombre}\nTel: ${formData.telefono}`;
     
@@ -25,18 +28,16 @@ export const Tasacion = () => {
       await enviarMensaje({
           nombre: formData.nombre,
           telefono: formData.telefono,
-          email: "solicitud@tasacion.com",
+          email: "",
           contenido: mensajeTexto
       });
 
-      const urlWsp = whatsappUrl(mensajeTexto);
-      
       toast.success("¡Solicitud enviada con éxito!");
-      window.open(urlWsp, '_blank');
-      
+      setResultado({ ok: true, whatsappUrl: whatsappUrl(mensajeTexto) });
       setFormData({ nombre: '', telefono: '', direccion: '', tipoInmueble: 'Casa' });
-    } catch (error) {
+    } catch {
         toast.error("Error al procesar la solicitud.");
+        setResultado({ ok: false, whatsappUrl: whatsappUrl(mensajeTexto) });
     } finally {
         setEnviando(false);
     }
@@ -104,6 +105,7 @@ export const Tasacion = () => {
                   </select>
                 </div>
 
+                {resultado && <ResultadoEnvio resultado={resultado} />}
                 <button disabled={enviando} className="w-full bg-brand-dark text-white font-bold py-4 rounded-lg hover:bg-brand-primary transition-all duration-300 shadow-lg flex items-center justify-center gap-2 uppercase tracking-widest text-sm">
                     {enviando ? "ENVIANDO..." : <><Send className="w-4 h-4" /> ENVIAR SOLICITUD</>}
                 </button>

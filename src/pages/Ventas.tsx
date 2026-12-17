@@ -8,12 +8,15 @@ import { EffectFade } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/effect-fade';
 import { SEO } from '../components/SEO';
+import { ErrorReintento } from '../components/ErrorReintento';
 
 export const VentasPage = () => {
   const [propiedades, setPropiedades] = useState<Propiedad[]>([]);
   const [filtradas, setFiltradas] = useState<Propiedad[]>([]);
   const location = useLocation();
   const [_loading, setLoading] = useState(true);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const [intento, setIntento] = useState(0);
 
   const [filtroTexto, setFiltroTexto] = useState("");
   const [filtroTipo, setFiltroTipo] = useState("Todos");
@@ -33,10 +36,10 @@ export const VentasPage = () => {
         const ventas = data.filter((p: any) => p.estadoOperacion === "Venta" || !p.estadoOperacion);
         setPropiedades(ventas);
         setFiltradas(ventas);
-    }).finally(() => {
+    }).catch(() => setErrorCarga(true)).finally(() => {
         setLoading(false);
     });
-  }, [location]);
+  }, [location, intento]);
 
   useEffect(() => {
     let resultado = propiedades;
@@ -230,7 +233,8 @@ export const VentasPage = () => {
                             </Link>
                         ))}
                     </div>
-                    {filtradas.length === 0 && (
+                    {errorCarga && <ErrorReintento mensaje="No pudimos cargar las propiedades. Revisá tu conexión y probá de nuevo." onReintentar={() => { setErrorCarga(false); setIntento(n => n + 1); }} />}
+                    {!errorCarga && filtradas.length === 0 && (
                         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-brand-light/40">
                             <p className="text-brand-muted font-body text-xl italic">No encontramos propiedades que coincidan con tu búsqueda.</p>
                         </div>

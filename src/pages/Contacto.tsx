@@ -3,11 +3,13 @@ import { MapPin, Phone, Mail, Send, Loader2, User } from 'lucide-react';
 import { enviarMensaje } from '../services/api';
 import { SEO } from '../components/SEO';
 import { whatsappUrl } from '../config/negocio';
+import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import toast from 'react-hot-toast';
 
 export const ContactoPage = () => {
   const [form, setForm] = useState({ nombre: "", apellido: "", email: "", telefono: "", mensaje: "" });
   const [enviando, setEnviando] = useState(false);
+  const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -16,6 +18,7 @@ export const ContactoPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnviando(true);
+    setResultado(null);
     const mensajeCompleto = `CONSULTA WEB\n\nNombre: ${form.nombre} ${form.apellido}\nEmail: ${form.email}\nTel: ${form.telefono}\n\n${form.mensaje}`;
     
     try {
@@ -25,12 +28,13 @@ export const ContactoPage = () => {
             telefono: form.telefono,
             contenido: form.mensaje
         });
-        window.open(whatsappUrl(mensajeCompleto), '_blank');
-        
         toast.success("¡Mensaje enviado!");
+        setResultado({ ok: true, whatsappUrl: whatsappUrl(mensajeCompleto) });
         setForm({ nombre: "", apellido: "", email: "", telefono: "", mensaje: "" }); 
-    } catch (error) {
+    } catch {
         toast.error("Error al enviar.");
+        // Se conservan los datos del formulario y se ofrece WhatsApp para no perder la consulta
+        setResultado({ ok: false, whatsappUrl: whatsappUrl(mensajeCompleto) });
     } finally { setEnviando(false); }
   };
 
@@ -75,7 +79,7 @@ export const ContactoPage = () => {
                     scrolling="no" 
                     title="Ubicación Inmobiliaria Bottazzi"
                     style={{ filter: 'grayscale(0.1) contrast(1.1)' }}
-                    src="https://www.openstreetmap.org/export/embed.html?bbox=-60.514621,-31.740673,-60.518621,-31.744673&layer=mapnik&marker=-31.742673,-60.516621"
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=-60.517621,-31.743273,-60.515621,-31.742073&layer=mapnik&marker=-31.742673,-60.516621"
                 ></iframe>
                 <div className="absolute bottom-4 right-4 z-20">
                     <a 
@@ -106,6 +110,7 @@ export const ContactoPage = () => {
               <div className="relative"><Phone className="absolute left-3 top-3.5 text-brand-primary w-5 h-5" /><input required name="telefono" type="tel" placeholder="Teléfono" className={inputClass} value={form.telefono} onChange={handleChange} /></div>
               <textarea required name="mensaje" rows={4} placeholder="¿En qué podemos ayudarte?" className="w-full bg-gray-50 border border-brand-light/40 rounded-lg p-4 outline-none focus:border-brand-primary transition text-brand-dark resize-none font-body" value={form.mensaje} onChange={handleChange}></textarea>
               
+              {resultado && <ResultadoEnvio resultado={resultado} />}
               <button disabled={enviando} className="w-full bg-brand-dark text-white font-bold py-4 rounded-lg hover:bg-brand-primary transition flex items-center justify-center gap-3 tracking-widest text-sm">
                 {enviando ? <Loader2 className="animate-spin" /> : <Send className="w-4 h-4" />}
                 {enviando ? "ENVIANDO..." : "ENVIAR CONSULTA"}

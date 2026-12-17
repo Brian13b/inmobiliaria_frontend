@@ -6,6 +6,7 @@ import { type Propiedad, getTipoLabel } from '../types/propiedad';
 import { Search, Home, Building, Key, Briefcase, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { NegocioJsonLd } from '../components/NegocioJsonLd';
+import { ErrorReintento } from '../components/ErrorReintento';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectFade } from 'swiper/modules';
@@ -14,17 +15,23 @@ import 'swiper/css/effect-fade';
 
 export const HomePage = () => {
     const [destacadas, setDestacadas] = useState<Propiedad[]>([]);
+    const [sinDestacadas, setSinDestacadas] = useState(false);
+    const [errorCarga, setErrorCarga] = useState(false);
+    const [intento, setIntento] = useState(0);
     const navigate = useNavigate();
     
     const [busquedaOperacion, setBusquedaOperacion] = useState("Venta");
     const [busquedaUbicacion, setBusquedaUbicacion] = useState("");
 
     useEffect(() => {
-        getActivas().then(data => {
-            const soloDestacadas = data.filter((p: any) => p.esDestacada === true);
-            setDestacadas(soloDestacadas.slice(0, 4)); 
-        });
-    }, []);
+        getActivas().then((data: Propiedad[]) => {
+            const soloDestacadas = data.filter(p => p.esDestacada === true);
+            // Sin destacadas, se muestran las últimas cargadas para que la home no quede vacía
+            const lista = soloDestacadas.length > 0 ? soloDestacadas : [...data].sort((a, b) => b.id - a.id);
+            setSinDestacadas(soloDestacadas.length === 0);
+            setDestacadas(lista.slice(0, 4));
+        }).catch(() => setErrorCarga(true));
+    }, [intento]);
 
     const handleBuscar = () => {
         const destino = busquedaOperacion === "Venta" ? "/ventas" : "/alquileres";
@@ -132,10 +139,11 @@ export const HomePage = () => {
                     <div className="flex justify-between items-end mb-12">
                         <div>
                             <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Oportunidades</span>
-                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">Destacadas del Mes</h2>
+                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">{sinDestacadas ? "Últimas propiedades" : "Destacadas del Mes"}</h2>
                         </div>
                     </div>
                     
+                    {errorCarga && <ErrorReintento mensaje="No pudimos cargar las propiedades. Revisá tu conexión y probá de nuevo." onReintentar={() => { setErrorCarga(false); setIntento(n => n + 1); }} />}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                         {destacadas.map(prop => (
                             <Link to={`/propiedades/${prop.slug}`} key={prop.id} className="bg-white border border-brand-light/20 rounded-xl shadow-sm hover:shadow-2xl transition-all duration-300 group overflow-hidden block">
