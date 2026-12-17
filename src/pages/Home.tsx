@@ -47,6 +47,7 @@ export const HomePage = () => {
             
             <NegocioJsonLd />
 
+            <h1 className="sr-only">Inmobiliaria Bottazzi: venta y alquiler de propiedades en Paraná, Entre Ríos</h1>
             <Hero />
 
             {/* Buscador Rápido */}
@@ -119,9 +120,9 @@ export const HomePage = () => {
                             <div className="w-16 h-16 bg-brand-light/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-brand-primary transition-colors duration-300">
                                 <item.icon className="w-8 h-8 text-brand-primary group-hover:text-white transition-colors duration-300" />
                             </div>
-                            <h3 className="font-display text-xl font-bold text-brand-dark mb-3 uppercase tracking-wide group-hover:text-brand-primary transition-colors">
+                            <h2 className="font-display text-xl font-bold text-brand-dark mb-3 uppercase tracking-wide group-hover:text-brand-primary transition-colors">
                                 {item.title}
-                            </h3>
+                            </h2>
                             <p className="text-brand-muted text-sm leading-relaxed">
                                 {item.text}
                             </p>
@@ -178,7 +179,7 @@ export const HomePage = () => {
                                         </Swiper>
                                     ) : (
                                         <img 
-                                            src={prop.imagenDestacada || "https://placehold.co/600x400"} 
+                                            src={prop.imagenDestacada || "/sin-foto.svg"} 
                                             alt={prop.titulo}
                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                         />

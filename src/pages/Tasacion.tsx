@@ -60,10 +60,10 @@ export const Tasacion = () => {
               
             <div className="lg:w-1/2 text-brand-dark space-y-8">
                 <span className="text-brand-primary font-bold tracking-[0.3em] uppercase text-sm">Valuaciones Reales</span>
-                <h2 className="font-display text-4xl md:text-5xl lg:text-7xl mt-4 mb-6 leading-tight">
+                <h1 className="font-display text-4xl md:text-5xl lg:text-7xl mt-4 mb-6 leading-tight">
                     Tu propiedad tiene una historia y un valor, <br /> 
                     <span className="italic text-brand-primary/80">nosotros te ayudamos a conocerlo.</span>
-                </h2>
+                </h1>
                 <p className="text-brand-muted text-xl mb-8 leading-relaxed font-body max-w-md">
                     Completá tus datos y nos pondremos en contacto para asesorarte de manera personalizada.
                 </p>

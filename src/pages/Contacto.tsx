@@ -98,7 +98,7 @@ export const ContactoPage = () => {
           <div className="lg:sticky lg:top-32">
             <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 space-y-4">
               <div className="text-center mb-6">
-                  <h3 className="font-display text-2xl text-brand-dark">Envianos un mensaje</h3>
+                  <h2 className="font-display text-2xl text-brand-dark">Envianos un mensaje</h2>
                   <p className="text-brand-muted text-sm font-body">Te responderemos a la brevedad</p>
               </div>
               

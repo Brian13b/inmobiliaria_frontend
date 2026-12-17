@@ -93,9 +93,9 @@ export const AlquileresPage = () => {
                 <aside className="lg:w-1/4">
                     <div className="bg-white p-8 rounded-2xl shadow-xl border border-brand-light/20 sticky top-32">
                         <div className="flex justify-between items-center mb-8">
-                            <h3 className="font-display text-xl text-brand-dark flex items-center gap-2">
+                            <p className="font-display text-xl text-brand-dark flex items-center gap-2">
                                 <Filter className="w-5 h-5 text-brand-primary" /> Filtros
-                            </h3>
+                            </p>
                             <button 
                                 onClick={() => {setFiltroTexto(""); setFiltroTipo("Todos"); setPrecioMin(""); setPrecioMax(""); setDormitorios("Cualquiera");}} 
                                 className="text-sm uppercase tracking-widest text-brand-primary font-bold hover:opacity-70 transition"
@@ -178,11 +178,12 @@ export const AlquileresPage = () => {
                         {filtradas.map(prop => (
                             <Link to={`/propiedades/${prop.slug}`} key={prop.id} className="bg-white rounded-2xl shadow-sm hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 border border-brand-light/10 overflow-hidden group flex flex-col">
                                 <div className="h-64 relative overflow-hidden shrink-0">
+                                    {prop.imagenes && prop.imagenes.length > 0 ? (
                                     <Swiper 
                                         modules={[EffectFade]} 
                                         effect={'fade'} 
                                         slidesPerView={1} 
-                                        loop={true}
+                                        loop={prop.imagenes.length > 1}
                                         navigation={false} 
                                         className="h-full w-full"
                                     >
@@ -192,6 +193,9 @@ export const AlquileresPage = () => {
                                             </SwiperSlide>
                                         ))}
                                     </Swiper>
+                                    ) : (
+                                        <img src="/sin-foto.svg" alt={prop.titulo} className="w-full h-full object-cover" loading="lazy" />
+                                    )}
 
                                     <div className="absolute top-4 left-4 z-10"> 
                                         <span className="bg-white/95 backdrop-blur-md px-3 py-1 rounded text-[10px] font-bold text-brand-dark uppercase tracking-[0.1em] shadow-sm border border-brand-light/20">

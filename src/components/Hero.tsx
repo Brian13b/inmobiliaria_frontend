@@ -81,9 +81,9 @@ export const Hero = () => {
 
             {/* Contenido Central */}
             <div className="relative h-full flex flex-col items-center justify-center text-center text-white px-6">
-              <h1 className="font-display text-5xl md:text-6xl lg:text-8xl tracking-tight drop-shadow-2xl mb-8 uppercase max-w-5xl">
+              <p className="font-display text-5xl md:text-6xl lg:text-8xl tracking-tight drop-shadow-2xl mb-8 uppercase max-w-5xl">
                 {slide.title}
-              </h1>
+              </p>
               <div className="animate-fade-in-up">
                 <p className="font-body text-[10px] md:text-xs font-bold tracking-[0.4em] bg-brand-light text-brand-dark px-10 py-4 rounded-sm shadow-2xl uppercase">
                   {slide.subtitle}

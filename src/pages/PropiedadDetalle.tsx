@@ -288,7 +288,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
 
                         {/* Descripción */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-body text-2xl text-brand-dark mb-4 uppercase tracking-wider italic">Descripción</h3>
+                            <h2 className="font-body text-2xl text-brand-dark mb-4 uppercase tracking-wider italic">Descripción</h2>
                             <p className="text-brand-muted leading-relaxed whitespace-pre-line font-body text-lg border-l-2 border-brand-light/30 pl-6 italic">
                                 {propiedad.descripcion}
                             </p>
@@ -296,7 +296,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
 
                         {/* Detalles Técnicos */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-body text-2xl text-brand-dark mb-6 uppercase tracking-wider italic">Detalles</h3>
+                            <h2 className="font-body text-2xl text-brand-dark mb-6 uppercase tracking-wider italic">Detalles</h2>
                             
                             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-y-8 gap-x-4">
                                 <div className="text-center group">
@@ -351,7 +351,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
 
                         {/* Ambientes / Comodidades */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">Ambientes</h3>
+                            <h2 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">Ambientes</h2>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 {[
                                     { val: propiedad.tieneCocina, label: 'Cocina' },
@@ -374,9 +374,9 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
 
                         {/* Servicios */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">
+                            <h2 className="font-display text-2xl text-brand-dark mb-6 uppercase tracking-wider italic flex items-center gap-2">
                                 <Zap size={20} className="text-brand-primary"/> Servicios
-                            </h3>
+                            </h2>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                                 {[
                                     { val: propiedad.tieneLuz, label: 'Electricidad', icon: Zap },
@@ -401,7 +401,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
 
                         {/* Formulario de Contacto */}
                         <div className="bg-gray-50 p-8 rounded-3xl border border-brand-light/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-                            <h3 className="font-display text-xl text-brand-dark mb-6 text-center italic">Me interesa esta propiedad</h3>
+                            <h2 className="font-display text-xl text-brand-dark mb-6 text-center italic">Me interesa esta propiedad</h2>
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="relative">
@@ -461,7 +461,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                                     />
                                 </SwiperSlide>
                                 )) : (
-                                    <SwiperSlide><img src="https://placehold.co/800x1200?text=Consultar+Fotos" className="w-full h-full object-cover" alt="S/D" /></SwiperSlide>
+                                    <SwiperSlide><img src="/sin-foto.svg" className="w-full h-full object-cover" alt="Fotos próximamente" /></SwiperSlide>
                                 )}
                             </Swiper>
                         </div>
