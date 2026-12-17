@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link, useLocation } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { getPropiedadById, enviarMensaje } from '../services/api';
 import { PaginaMensaje, botonPrimario } from '../components/PaginaMensaje';
-import { CampoTrampa, esSpam } from '../components/CampoTrampa';
+import { CampoTrampa } from '../components/CampoTrampa';
+import { esSpam } from '../utils/antispam';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import { useConsulta } from '../context/consulta';
 import { SITE_URL, whatsappUrl } from '../config/negocio';
-import { type Propiedad, getTipoLabel } from '../types/propiedad';
+import { type Propiedad } from '../types/propiedad';
 import { MapPin, ArrowLeft, Camera, Copy, X, User, Phone, Mail, Send, Loader2, Ruler, Zap, Droplets, Flame, Wifi, ShieldCheck, Compass, Navigation2, Check, ArrowUpCircle
 } from 'lucide-react'; 
 import { FaWhatsapp } from 'react-icons/fa';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { SEO } from '../components/SEO';
+import { seoDePropiedad } from '../seo/propiedadSeo.js';
+import { PropiedadJsonLd } from '../components/PropiedadJsonLd';
 
 import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -34,6 +37,7 @@ export const PropiedadDetalle = () => {
 
 const FichaPropiedad = ({ slug }: { slug?: string }) => {
     const { pathname } = useLocation();
+    const navigate = useNavigate();
     const { setConsulta } = useConsulta();
     const [propiedad, setPropiedad] = useState<Propiedad | null>(null);
     const [estado, setEstado] = useState<EstadoFicha>(slug ? 'cargando' : 'no-encontrada');
@@ -54,6 +58,11 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
         getPropiedadById(slug)
             .then((data: Propiedad) => {
                 if (!activo) return;
+                // URL vieja (otro slug o solo el ID): se redirige a la dirección canónica de la propiedad
+                if (data.slug && data.slug !== slug) {
+                    navigate(`/propiedades/${encodeURIComponent(data.slug)}${window.location.search}`, { replace: true });
+                    return;
+                }
                 setPropiedad(data);
                 setEstado('ok');
                 // El botón flotante de WhatsApp usa estos datos para armar su mensaje
@@ -69,7 +78,7 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                 setEstado(axios.isAxiosError(err) && err.response?.status === 404 ? 'no-encontrada' : 'error');
             });
         return () => { activo = false; };
-    }, [slug, intento, pathname, setConsulta]);
+    }, [slug, intento, pathname, setConsulta, navigate]);
 
     const reintentar = () => {
         setEstado('cargando');
@@ -113,20 +122,8 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
 
     const totalFotos = propiedad.imagenes?.length || 1;
 
-    // Metadatos SEO: tipo, operación y zona legibles (antes se usaba el número del tipo)
-    const seoTipo = getTipoLabel(propiedad.tipo);
-    const seoOperacion = propiedad.estadoOperacion === 'Alquiler' ? 'alquiler' : 'venta';
-    const seoZona = [propiedad.barrio?.trim(), propiedad.ciudad?.trim() || 'Paraná'].filter(Boolean).join(', ');
-    const seoTitleBase = `${seoTipo} en ${seoOperacion} en ${seoZona}`;
-    const seoTitleConDorm = `${seoTitleBase} · ${propiedad.dormitorios} dorm | Bottazzi`;
-    // Se agregan los dormitorios solo si el título entra en ~60 caracteres (límite visible en Google)
-    const seoTitle = propiedad.dormitorios > 0 && seoTitleConDorm.length <= 60 ? seoTitleConDorm : `${seoTitleBase} | Bottazzi`;
-    const seoDetalles = [
-        propiedad.superficieTotal > 0 ? `${propiedad.superficieTotal} m²` : '',
-        propiedad.ambientes > 0 ? `${propiedad.ambientes} amb.` : '',
-        propiedad.precio > 0 ? `${propiedad.moneda} ${propiedad.precio.toLocaleString('es-AR')}` : 'Consultar precio',
-    ].filter(Boolean).join(', ');
-    const seoDescripcion = `${seoTipo} en ${seoOperacion} en ${propiedad.direccion ? `${propiedad.direccion.trim()}, ` : ''}${seoZona}. ${seoDetalles}. Ficha completa y fotos en Inmobiliaria Bottazzi.`;
+    // Metadatos SEO (los mismos que usa el prerender)
+    const { title: seoTitle, description: seoDescripcion, image: seoImagen } = seoDePropiedad(propiedad);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -220,9 +217,10 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
              <SEO
                 title={seoTitle}
                 description={seoDescripcion}
-                image={propiedad.imagenes?.[0]?.url || undefined}
+                image={seoImagen}
                 path={propiedad.slug ? `/propiedades/${encodeURIComponent(propiedad.slug)}` : undefined}
             />
+            <PropiedadJsonLd propiedad={propiedad} path={propiedad.slug ? `/propiedades/${encodeURIComponent(propiedad.slug)}` : pathname} />
 
             {/* Breadcrumb / Back */}
             <div className="container mx-auto px-8 md:px-16 lg:px-32 mb-6 text-xs uppercase font-bold tracking-widest">

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { SITE_URL, NOMBRE_MARCA as SITE_NAME } from '../config/negocio';
+import { NOMBRE_MARCA as SITE_NAME, IMAGEN_POR_DEFECTO as DEFAULT_IMAGE, esCloudinary, toOgImage, canonicalDe } from '../seo/comun.js';
 
 interface SEOProps {
     title: string;
@@ -11,26 +11,6 @@ interface SEOProps {
     /** Páginas que Google no debe indexar (404, errores). No emiten canonical. */
     noindex?: boolean;
 }
-
-const DEFAULT_IMAGE = `${SITE_URL}/og-default.jpg`;
-
-// Las fotos de Cloudinary se piden recortadas a 1200×630 en JPG liviano para las vistas previas
-// (WhatsApp, Facebook, etc.). Si la URL ya tiene transformaciones o no es de Cloudinary, se deja igual.
-const CLOUDINARY_UPLOAD = '/image/upload/';
-const esCloudinary = (url: string) => url.includes('res.cloudinary.com') && url.includes(CLOUDINARY_UPLOAD);
-
-const toOgImage = (url: string): string => {
-    if (!esCloudinary(url)) return url;
-    const [base, resto] = url.split(CLOUDINARY_UPLOAD);
-    if (!/^v\d+\//.test(resto)) return url; // ya trae transformaciones
-    return `${base}${CLOUDINARY_UPLOAD}c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/${resto}`;
-};
-
-const canonicalDe = (path: string): string => {
-    const limpia = path.split(/[?#]/)[0];
-    const normalizada = limpia.length > 1 ? limpia.replace(/\/+$/, '') : limpia;
-    return `${SITE_URL}${normalizada.startsWith('/') ? normalizada : `/${normalizada}`}`;
-};
 
 export const SEO = ({
     title,

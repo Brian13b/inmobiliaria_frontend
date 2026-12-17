@@ -2,8 +2,7 @@
 // Deben coincidir exactamente con la ficha de Google Business Profile.
 // Nombre canónico de la marca: "Inmobiliaria Bottazzi".
 
-export const SITE_URL = "https://www.inmobiliariabottazzi.com.ar";
-export const NOMBRE_MARCA = "Inmobiliaria Bottazzi";
+export { SITE_URL, NOMBRE_MARCA } from '../seo/comun.js';
 
 export const DIRECCION = "Av. Churruarín 77";
 export const CIUDAD = "Paraná";

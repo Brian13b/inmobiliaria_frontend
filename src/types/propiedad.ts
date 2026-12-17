@@ -1,3 +1,5 @@
+import { tipoLabel } from '../seo/propiedadSeo.js';
+
 export const TipoPropiedad = {
     Casa: 0,
     Departamento: 1,
@@ -94,17 +96,4 @@ export interface Propiedad {
     imagenDestacada?: string;
 }
 
-export const getTipoLabel = (tipo: number): string => {
-    switch (tipo) {
-        case TipoPropiedad.Casa: return "Casa";
-        case TipoPropiedad.Departamento: return "Departamento";
-        case TipoPropiedad.Terreno: return "Terreno";
-        case TipoPropiedad.Local: return "Local";
-        case TipoPropiedad.Oficina: return "Oficina";
-        case TipoPropiedad.Ph: return "Ph";
-        case TipoPropiedad.Galpon: return "Galpon";
-        case TipoPropiedad.Campo: return "Campo";
-        case TipoPropiedad.Quinta: return "Quinta"
-        default: return "Propiedad";
-    }
-};
+export const getTipoLabel = (tipo: number): string => tipoLabel(tipo);

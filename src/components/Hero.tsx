@@ -2,56 +2,63 @@ import { useState, useEffect } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, EffectFade, Pagination, Navigation } from 'swiper/modules'; 
 import { api } from '../services/api';
+import { optimizarCloudinary } from '../seo/comun.js';
 
 import 'swiper/css';
 import 'swiper/css/effect-fade';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation'; 
 
+interface Slide { image: string; title: string; subtitle: string }
+
+const IMAGEN_RESPALDO = "https://images.unsplash.com/photo-1600596542815-e32c53048057?auto=format&fit=crop&w=1600&q=70";
+const CACHE_KEY = 'hero-slides-v1';
+
+// Se guardan los últimos slides: en las visitas siguientes el hero aparece al instante,
+// sin esperar a la API y sin mostrar una foto provisoria que después cambia.
+const leerCache = (): Slide[] | null => {
+  try {
+    const crudo = localStorage.getItem(CACHE_KEY);
+    const datos = crudo ? JSON.parse(crudo) : null;
+    return Array.isArray(datos) && datos.length > 0 ? datos : null;
+  } catch { return null; }
+};
+
+const slideRespaldo = (): Slide[] => [{ image: IMAGEN_RESPALDO, title: "INMOBILIARIA BOTTAZZI", subtitle: "Tu lugar nos importa" }];
+
 export const Hero = () => {
-  const [slides, setSlides] = useState<any[]>([{
-    image: "https://images.unsplash.com/photo-1600596542815-e32c53048057",
-    title: "INMOBILIARIA BOTTAZZI",
-    subtitle: "Propiedades de Exclusividad"
-  }]);
+  // null = todavía sin datos: se muestra el fondo oscuro del hero, sin imagen provisoria
+  const [slides, setSlides] = useState<Slide[] | null>(leerCache);
 
   useEffect(() => {
     api.get('/Configuracion')
       .then(res => {
         const data = res.data;
-        const newSlides = [];
+        const nuevos: Slide[] = [];
 
         if (data.heroImagenUrl) {
-          newSlides.push({
+          nuevos.push({
             image: data.heroImagenUrl,
             title: data.heroTitulo || "INMOBILIARIA BOTTAZZI",
             subtitle: data.heroSubtitulo || "Propiedades de Exclusividad"
           });
         }
         if (data.heroImagenUrl2) {
-          newSlides.push({
+          nuevos.push({
             image: data.heroImagenUrl2,
             title: data.heroTitulo2 || data.heroTitulo || "INVERSIONES ÚNICAS",
             subtitle: data.heroSubtitulo2 || data.heroSubtitulo || "Tu oportunidad es ahora"
           });
         }
 
-        if (newSlides.length === 0) {
-          newSlides.push({
-            image: "https://images.unsplash.com/photo-1600596542815-e32c53048057",
-            title: "INMOBILIARIA BOTTAZZI",
-            subtitle: "Tu lugar nos importa"
-          });
+        if (nuevos.length === 0) {
+          setSlides(slideRespaldo());
+          return;
         }
-        setSlides(newSlides);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(nuevos)); } catch { /* sin espacio: se ignora */ }
+        setSlides(nuevos);
       })
-      .catch(() => {
-        setSlides([{
-          image: "https://images.unsplash.com/photo-1600596542815-e32c53048057",
-          title: "INMOBILIARIA BOTTAZZI",
-          subtitle: "Tu lugar nos importa"
-        }]);
-      });
+      .catch(() => setSlides(prev => prev ?? slideRespaldo()));
   }, []);
 
   return (
@@ -64,17 +71,26 @@ export const Hero = () => {
         autoplay={{ delay: 5000, disableOnInteraction: false }}
         pagination={{ clickable: true }}
         navigation={true} 
-        loop={slides.length > 1}
+        loop={(slides?.length ?? 0) > 1}
         className="h-full w-full hero-swiper"
       >
-        {slides.map((slide, index) => (
+        {(slides ?? []).map((slide, index) => (
           <SwiperSlide key={index} className="relative h-full w-full">
             <div className="absolute inset-0">
               <img 
-                src={slide.image} 
+                src={optimizarCloudinary(slide.image, 'f_auto,q_auto,w_1600')} 
                 alt={slide.title} 
+                width={1600}
+                height={900}
                 className="w-full h-full object-cover" 
-                fetchPriority="high"
+                fetchPriority={index === 0 ? "high" : "auto"}
+                loading={index === 0 ? "eager" : "lazy"}
+                decoding="async"
+                onError={(e) => {
+                  // Si la imagen cargada en el admin ya no existe, se muestra la de respaldo
+                  const img = e.currentTarget;
+                  if (img.dataset.respaldo !== '1') { img.dataset.respaldo = '1'; img.src = IMAGEN_RESPALDO; }
+                }}
               />
               <div className="absolute inset-0 bg-black/40"></div>
             </div>

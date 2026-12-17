@@ -5,6 +5,7 @@ import { getActivas } from '../services/api';
 import { type Propiedad, getTipoLabel } from '../types/propiedad';
 import { Search, Home, Building, Key, Briefcase, MapPin } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { PAGINAS } from '../seo/paginas.js';
 import { NegocioJsonLd } from '../components/NegocioJsonLd';
 import { ErrorReintento } from '../components/ErrorReintento';
 
@@ -40,10 +41,7 @@ export const HomePage = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 pb-20 font-body">
-            <SEO 
-                title="Inmobiliaria Bottazzi | Venta y alquiler en Paraná"
-                description="Inmobiliaria Bottazzi en Paraná, Entre Ríos: casas, departamentos, locales y terrenos en venta y alquiler. Tasaciones y administración."
-            />
+            <SEO title={PAGINAS['/'].title} description={PAGINAS['/'].description} />
             
             <NegocioJsonLd />
 

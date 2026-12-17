@@ -4,6 +4,8 @@ import { getActivas } from '../services/api';
 import { getTipoLabel, type Propiedad, TipoPropiedad } from '../types/propiedad';
 import { Filter, Search, MapPin, Bed, Bath, Car, ChevronDown, Loader2 } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { PAGINAS } from '../seo/paginas.js';
+import { ListadoJsonLd } from '../components/ListadoJsonLd';
 import { ErrorReintento } from '../components/ErrorReintento';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectFade } from 'swiper/modules';
@@ -84,7 +86,8 @@ export const AlquileresPage = () => {
   
   return (
     <div className="min-h-screen bg-gray-50 pt-32 pb-12 font-body">
-        <SEO title="Alquileres en Paraná | Inmobiliaria Bottazzi" description="Departamentos, casas, locales y oficinas en alquiler en Paraná. Opciones verificadas y atención personalizada de Inmobiliaria Bottazzi." />
+        <SEO title={PAGINAS['/alquileres'].title} description={PAGINAS['/alquileres'].description} />
+        {propiedades.length > 0 && <ListadoJsonLd nombre="Propiedades en alquiler" path="/alquileres" propiedades={propiedades} />}
 
         <div className="container mx-auto px-6 md:px-12 lg:px-24">
             <div className="flex flex-col lg:flex-row gap-8">

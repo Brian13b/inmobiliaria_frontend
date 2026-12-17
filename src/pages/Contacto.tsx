@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { MapPin, Phone, Mail, Send, Loader2, User, Clock } from 'lucide-react';
 import { enviarMensaje } from '../services/api';
 import { SEO } from '../components/SEO';
+import { PAGINAS } from '../seo/paginas.js';
 import { whatsappUrl, DIRECCION, CIUDAD, TELEFONO_VISIBLE, EMAIL, telUrl, mailtoUrl, HORARIOS } from '../config/negocio';
-import { CampoTrampa, esSpam } from '../components/CampoTrampa';
+import { CampoTrampa } from '../components/CampoTrampa';
+import { esSpam } from '../utils/antispam';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 import toast from 'react-hot-toast';
 
@@ -44,7 +46,7 @@ export const ContactoPage = () => {
 
   return (
     <div className="min-h-screen bg-white pt-32 pb-20 font-body">
-      <SEO title="Contacto y ubicación | Inmobiliaria Bottazzi Paraná" description="Av. Churruarín 77, Paraná. Escribinos por WhatsApp al +54 9 343 416-0058 o completá el formulario. Atención personalizada." />
+      <SEO title={PAGINAS['/contacto'].title} description={PAGINAS['/contacto'].description} />
       
       <div className="container mx-auto px-8 md:px-16 lg:px-32">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">

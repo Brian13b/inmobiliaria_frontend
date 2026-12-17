@@ -3,8 +3,10 @@ import { enviarMensaje } from '../services/api';
 import { Calculator, MapPin, Phone, User, Building, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SEO } from '../components/SEO';
+import { PAGINAS } from '../seo/paginas.js';
 import { whatsappUrl } from '../config/negocio';
-import { CampoTrampa, esSpam } from '../components/CampoTrampa';
+import { CampoTrampa } from '../components/CampoTrampa';
+import { esSpam } from '../utils/antispam';
 import { ResultadoEnvio, type ResultadoEnvioData } from '../components/ResultadoEnvio';
 
 export const Tasacion = () => {
@@ -49,10 +51,7 @@ export const Tasacion = () => {
 
   return (
     <div className="min-h-screen bg-white pt-10 pb-20">
-      <SEO 
-        title="Tasación de propiedades en Paraná | Bottazzi"
-        description="Solicitá la tasación profesional de tu casa, departamento, local o terreno en Paraná. Respuesta en 48 hs de Inmobiliaria Bottazzi."
-      />
+      <SEO title={PAGINAS['/tasaciones'].title} description={PAGINAS['/tasaciones'].description} />
       
       <section className="py-20 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-1/3 h-full bg-brand-light/10 -skew-x-12 translate-x-1/2 hidden lg:block" />
