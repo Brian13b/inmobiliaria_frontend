@@ -3,6 +3,7 @@ import { enviarMensaje } from '../services/api';
 import { Calculator, MapPin, Phone, User, Building, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { SEO } from '../components/SEO';
+import { whatsappUrl } from '../config/negocio';
 
 export const Tasacion = () => {
   const [formData, setFormData] = useState({
@@ -28,8 +29,7 @@ export const Tasacion = () => {
           contenido: mensajeTexto
       });
 
-      const numWsp = "5493434160058"; 
-      const urlWsp = `https://wa.me/${numWsp}?text=${encodeURIComponent(mensajeTexto)}`;
+      const urlWsp = whatsappUrl(mensajeTexto);
       
       toast.success("¡Solicitud enviada con éxito!");
       window.open(urlWsp, '_blank');

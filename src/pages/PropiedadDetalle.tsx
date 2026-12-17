@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
+import axios from 'axios';
 import { getPropiedadById, enviarMensaje } from '../services/api';
+import { PaginaMensaje, botonPrimario } from '../components/PaginaMensaje';
+import { useConsulta } from '../context/consulta';
+import { SITE_URL, whatsappUrl } from '../config/negocio';
 import { type Propiedad, getTipoLabel } from '../types/propiedad';
 import { MapPin, ArrowLeft, Camera, Copy, X, User, Phone, Mail, Send, Loader2, Ruler, Zap, Droplets, Flame, Wifi, ShieldCheck, Compass, Navigation2, Check, ArrowUpCircle
 } from 'lucide-react'; 
@@ -18,10 +22,20 @@ const getEstadoLabel = (e: number) => ["Excelente", "Muy Bueno", "Bueno", "Regul
 const getOrientacionLabel = (o: number) => ["Norte", "Sur", "Este", "Oeste", "Noreste", "Noroeste", "Sudeste", "Sudoeste"][o] || "S/D";
 const getDisposicionLabel = (d: number) => ["Frente", "Contrafrente", "Lateral", "Interno"][d] || "S/D";
 
+type EstadoFicha = 'cargando' | 'ok' | 'no-encontrada' | 'error';
+
+// Se remonta al cambiar de propiedad (key), así cada ficha empieza en "cargando".
 export const PropiedadDetalle = () => {
     const { slug } = useParams();
+    return <FichaPropiedad key={slug} slug={slug} />;
+};
+
+const FichaPropiedad = ({ slug }: { slug?: string }) => {
+    const { pathname } = useLocation();
+    const { setConsulta } = useConsulta();
     const [propiedad, setPropiedad] = useState<Propiedad | null>(null);
-    const [_loading, setLoading] = useState(true);
+    const [estado, setEstado] = useState<EstadoFicha>(slug ? 'cargando' : 'no-encontrada');
+    const [intento, setIntento] = useState(0);
     const [fotoActual, setFotoActual] = useState(1); 
     const [zoomIndex, setZoomIndex] = useState<number | null>(null);
     const [form, setForm] = useState({ nombre: "", telefono: "", email: "", mensaje: "" });
@@ -32,10 +46,67 @@ export const PropiedadDetalle = () => {
     };
 
     useEffect(() => {
-        if (slug) getPropiedadById(slug).then(setPropiedad).finally(() => setLoading(false));
-    }, [slug]);
+        if (!slug) return;
+        let activo = true;
+        getPropiedadById(slug)
+            .then((data: Propiedad) => {
+                if (!activo) return;
+                setPropiedad(data);
+                setEstado('ok');
+                // El botón flotante de WhatsApp usa estos datos para armar su mensaje
+                setConsulta({
+                    path: pathname,
+                    titulo: data.titulo,
+                    url: `${SITE_URL}/propiedades/${encodeURIComponent(data.slug || slug)}`,
+                });
+            })
+            .catch((err) => {
+                if (!activo) return;
+                setPropiedad(null);
+                setEstado(axios.isAxiosError(err) && err.response?.status === 404 ? 'no-encontrada' : 'error');
+            });
+        return () => { activo = false; };
+    }, [slug, intento, pathname, setConsulta]);
 
-    if (!propiedad) return <div className="pt-32 text-center font-body text-brand-muted uppercase tracking-widest animate-pulse">Cargando detalles...</div>;
+    const reintentar = () => {
+        setEstado('cargando');
+        setIntento((n) => n + 1);
+    };
+
+    if (estado === 'cargando') {
+        return (
+            <div role="status" aria-live="polite" className="min-h-screen flex flex-col items-center justify-center bg-white font-body">
+                <Loader2 className="w-12 h-12 text-brand-primary animate-spin mb-4" />
+                <p className="text-xs uppercase tracking-[0.3em] text-brand-muted animate-pulse">Cargando propiedad...</p>
+            </div>
+        );
+    }
+
+    if (estado === 'no-encontrada') {
+        return (
+            <PaginaMensaje
+                seoTitle="Propiedad no disponible | Inmobiliaria Bottazzi"
+                codigo="Propiedad no disponible"
+                titulo="Esta propiedad ya no está disponible"
+                mensaje="Puede que se haya vendido o alquilado, o que el enlace no sea correcto. Mirá otras opciones o consultanos y te ayudamos a encontrar lo que buscás."
+            >
+                <a href={whatsappUrl('Hola, el enlace de una propiedad no funciona. ¿Me pueden ayudar a encontrar opciones similares?')} target="_blank" rel="noopener noreferrer" className={botonPrimario}>Consultar por WhatsApp</a>
+            </PaginaMensaje>
+        );
+    }
+
+    if (estado === 'error' || !propiedad) {
+        return (
+            <PaginaMensaje
+                seoTitle="No pudimos cargar la propiedad | Inmobiliaria Bottazzi"
+                codigo="Error de conexión"
+                titulo="No pudimos cargar la propiedad"
+                mensaje="Hubo un problema al cargar los datos. Revisá tu conexión y probá de nuevo en unos segundos."
+            >
+                <button type="button" onClick={reintentar} className={botonPrimario}>Reintentar</button>
+            </PaginaMensaje>
+        );
+    }
 
     const totalFotos = propiedad.imagenes?.length || 1;
 
@@ -66,8 +137,7 @@ export const PropiedadDetalle = () => {
                 email: form.email || "consulta@web.com",
                 contenido: textoWsp
             });
-            const numWsp = "5493434160058"; 
-            window.open(`https://wa.me/${numWsp}?text=${encodeURIComponent(textoWsp)}`, '_blank');
+            window.open(whatsappUrl(textoWsp), '_blank');
             toast.success("¡Consulta enviada!");
             setForm({ nombre: "", telefono: "", email: "", mensaje: "" }); 
         } catch (error) {

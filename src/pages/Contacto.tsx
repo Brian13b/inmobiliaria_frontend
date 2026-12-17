@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MapPin, Phone, Mail, Send, Loader2, User } from 'lucide-react';
 import { enviarMensaje } from '../services/api';
 import { SEO } from '../components/SEO';
+import { whatsappUrl } from '../config/negocio';
 import toast from 'react-hot-toast';
 
 export const ContactoPage = () => {
@@ -24,8 +25,7 @@ export const ContactoPage = () => {
             telefono: form.telefono,
             contenido: form.mensaje
         });
-        const numWsp = "5493434160058"; 
-        window.open(`https://wa.me/${numWsp}?text=${encodeURIComponent(mensajeCompleto)}`, '_blank');
+        window.open(whatsappUrl(mensajeCompleto), '_blank');
         
         toast.success("¡Mensaje enviado!");
         setForm({ nombre: "", apellido: "", email: "", telefono: "", mensaje: "" }); 

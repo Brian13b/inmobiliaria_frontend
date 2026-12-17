@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 
-const SITE_URL = "https://www.inmobiliariabottazzi.com.ar";
+import { SITE_URL, NOMBRE_MARCA } from '../config/negocio';
 
 // Datos estructurados (schema.org) de la inmobiliaria para Google.
 // Los datos de contacto son los mismos que se muestran en el pie y en /contacto.
@@ -12,7 +12,7 @@ const datosEstructurados = {
         {
             "@type": "RealEstateAgent",
             "@id": `${SITE_URL}/#inmobiliaria`,
-            "name": "Inmobiliaria Bottazzi",
+            "name": NOMBRE_MARCA,
             "alternateName": "Bottazzi Inmobiliaria",
             "url": `${SITE_URL}/`,
             "logo": `${SITE_URL}/logo-claro-sin-fondo.png`,
@@ -41,7 +41,7 @@ const datosEstructurados = {
             "@type": "WebSite",
             "@id": `${SITE_URL}/#website`,
             "url": `${SITE_URL}/`,
-            "name": "Inmobiliaria Bottazzi",
+            "name": NOMBRE_MARCA,
             "inLanguage": "es-AR",
             "publisher": { "@id": `${SITE_URL}/#inmobiliaria` }
         }

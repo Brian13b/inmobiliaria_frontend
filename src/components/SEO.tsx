@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { SITE_URL, NOMBRE_MARCA as SITE_NAME } from '../config/negocio';
 
 interface SEOProps {
     title: string;
@@ -7,10 +8,10 @@ interface SEOProps {
     image?: string;
     /** Ruta canónica de la página (sin dominio ni parámetros). Por defecto, la ruta actual. */
     path?: string;
+    /** Páginas que Google no debe indexar (404, errores). No emiten canonical. */
+    noindex?: boolean;
 }
 
-const SITE_URL = "https://www.inmobiliariabottazzi.com.ar";
-const SITE_NAME = "Inmobiliaria Bottazzi";
 const DEFAULT_IMAGE = `${SITE_URL}/og-default.jpg`;
 
 // Las fotos de Cloudinary se piden recortadas a 1200×630 en JPG liviano para las vistas previas
@@ -35,7 +36,8 @@ export const SEO = ({
     title,
     description,
     image = DEFAULT_IMAGE,
-    path = window.location.pathname
+    path = window.location.pathname,
+    noindex = false
 }: SEOProps) => {
 
     // Los metadatos base de index.html (para rastreadores sin JS) se quitan al montar
@@ -55,7 +57,9 @@ export const SEO = ({
             {/* Standard Metadata */}
             <title>{fullTitle}</title>
             <meta name="description" content={description} />
-            <link rel="canonical" href={canonical} />
+            {noindex
+                ? <meta name="robots" content="noindex, follow" />
+                : <link rel="canonical" href={canonical} />}
 
             {/* Open Graph / Facebook / WhatsApp */}
             <meta property="og:type" content="website" />

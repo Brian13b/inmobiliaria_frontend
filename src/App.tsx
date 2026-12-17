@@ -8,6 +8,8 @@ import { AlquileresPage } from './pages/Alquileres';
 import { ContactoPage } from './pages/Contacto';
 import { PropiedadDetalle } from './pages/PropiedadDetalle';
 import { Tasacion } from './pages/Tasacion';
+import { NotFoundPage } from './pages/NotFound';
+import { ConsultaProvider } from './context/ConsultaProvider';
 
 import { LoginPage } from './pages/admin/Login';
 import { DashboardPage } from './pages/admin/Dashboard';
@@ -47,6 +49,7 @@ function App() {
         }}
       />
       <BrowserRouter>
+        <ConsultaProvider>
         <Layout>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -91,8 +94,11 @@ function App() {
               </ProtectedRoute>
             } />
 
+            <Route path="*" element={<NotFoundPage />} />
+
           </Routes>
         </Layout>
+        </ConsultaProvider>
       </BrowserRouter>
       <Analytics />
     </main>

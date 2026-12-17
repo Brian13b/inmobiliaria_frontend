@@ -11,7 +11,7 @@ import 'swiper/css/navigation';
 export const Hero = () => {
   const [slides, setSlides] = useState<any[]>([{
     image: "https://images.unsplash.com/photo-1600596542815-e32c53048057",
-    title: "BOTTAZZI INMOBILIARIA",
+    title: "INMOBILIARIA BOTTAZZI",
     subtitle: "Propiedades de Exclusividad"
   }]);
 
@@ -24,7 +24,7 @@ export const Hero = () => {
         if (data.heroImagenUrl) {
           newSlides.push({
             image: data.heroImagenUrl,
-            title: data.heroTitulo || "BOTTAZZI INMOBILIARIA",
+            title: data.heroTitulo || "INMOBILIARIA BOTTAZZI",
             subtitle: data.heroSubtitulo || "Propiedades de Exclusividad"
           });
         }
@@ -39,7 +39,7 @@ export const Hero = () => {
         if (newSlides.length === 0) {
           newSlides.push({
             image: "https://images.unsplash.com/photo-1600596542815-e32c53048057",
-            title: "BOTTAZZI INMOBILIARIA",
+            title: "INMOBILIARIA BOTTAZZI",
             subtitle: "Tu lugar nos importa"
           });
         }
@@ -48,7 +48,7 @@ export const Hero = () => {
       .catch(() => {
         setSlides([{
           image: "https://images.unsplash.com/photo-1600596542815-e32c53048057",
-          title: "BOTTAZZI INMOBILIARIA",
+          title: "INMOBILIARIA BOTTAZZI",
           subtitle: "Tu lugar nos importa"
         }]);
       });

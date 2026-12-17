@@ -33,8 +33,8 @@ export const Navbar = () => {
           <Link to="/" className="flex items-center">
             <img 
               src={isScrolled ? "/logo-claro-sin-fondo.png" : "/logo-oscuro-sin-fondo.png"} 
-              alt="Bottazzi Inmobiliaria Logo"
-              width="180" 
+              alt="Inmobiliaria Bottazzi"
+              width="180"
               height="60"
               className="h-12 md:h-16 w-auto object-contain transition-all duration-300"
               loading="lazy"
@@ -61,9 +61,8 @@ export const Navbar = () => {
         <div className="p-8 flex justify-between items-center border-b border-white/10">
             <img 
               src="/logo-oscuro-sin-fondo.png" 
-              alt="Bottazzi Inmobiliaria Logo" 
-              aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
-              className="h-10" 
+              alt="Inmobiliaria Bottazzi"
+              className="h-10"
             />
             <button onClick={() => setIsOpen(false)} className="text-white">
                 <X className="w-8 h-8" />
