@@ -46,6 +46,20 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
     const [intento, setIntento] = useState(0);
     const [fotoActual, setFotoActual] = useState(1); 
     const [zoomIndex, setZoomIndex] = useState<number | null>(null);
+    const cantidadFotos = propiedad?.imagenes?.length ?? 0;
+
+    // Teclado en el zoom: Escape cierra y las flechas cambian de foto
+    const zoomAbierto = zoomIndex !== null;
+    useEffect(() => {
+        if (!zoomAbierto) return;
+        const alPresionar = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setZoomIndex(null);
+            else if (e.key === 'ArrowLeft') setZoomIndex(i => (i === null || cantidadFotos === 0 ? i : (i - 1 + cantidadFotos) % cantidadFotos));
+            else if (e.key === 'ArrowRight') setZoomIndex(i => (i === null || cantidadFotos === 0 ? i : (i + 1) % cantidadFotos));
+        };
+        window.addEventListener('keydown', alPresionar);
+        return () => window.removeEventListener('keydown', alPresionar);
+    }, [zoomAbierto, cantidadFotos]);
     const [form, setForm] = useState({ nombre: "", telefono: "", email: "", mensaje: "" });
     const [enviando, setEnviando] = useState(false);
     const [resultado, setResultado] = useState<ResultadoEnvioData | null>(null);
@@ -174,21 +188,24 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
         <div className="min-h-screen bg-white pb-20 pt-24 font-body">
             {/* Modal Zoom  */}
             {zoomIndex !== null && propiedad.imagenes && (
-                <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Galería de fotos ampliadas">
                     {/* Botón Cerrar */}
                     <button 
-                        className="absolute top-6 right-6 text-white/50 hover:text-white z-[110] transition"
+                        className="absolute top-6 right-6 text-white/80 hover:text-white z-[110] transition"
                         onClick={() => setZoomIndex(null)}
+                        aria-label="Cerrar galería"
+                        autoFocus
                     >
-                        <X size={40}/>
+                        <X size={40} aria-hidden="true"/>
                     </button>
 
                     {/* Flecha Izquierda */}
                     <button 
-                        className="absolute left-4 text-white/30 hover:text-white transition p-4 z-[110]"
+                        className="absolute left-4 text-white/70 hover:text-white transition p-4 z-[110]"
                         onClick={(e) => { e.stopPropagation(); navegarZoom(-1); }}
+                        aria-label="Foto anterior"
                     >
-                        <ArrowLeft size={48} />
+                        <ArrowLeft size={48} aria-hidden="true" />
                     </button>
 
                     {/* Imagen Completa */}
@@ -196,21 +213,22 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                         <img 
                             src={optimizarCloudinary(propiedad.imagenes[zoomIndex].url, 'c_limit,f_auto,q_auto,w_1800')} 
                             className="max-w-full max-h-full object-contain shadow-2xl animate-fade-in" 
-                            alt="Zoom" 
+                            alt={`${propiedad.titulo} – foto ${zoomIndex + 1} de ${propiedad.imagenes.length}`} 
                             onClick={(e) => e.stopPropagation()} 
                         />
                     </div>
 
                     {/* Flecha Derecha */}
                     <button 
-                        className="absolute right-4 text-white/30 hover:text-white transition p-4 z-[110]"
+                        className="absolute right-4 text-white/70 hover:text-white transition p-4 z-[110]"
                         onClick={(e) => { e.stopPropagation(); navegarZoom(1); }}
+                        aria-label="Foto siguiente"
                     >
-                        <ArrowLeft size={48} className="rotate-180" />
+                        <ArrowLeft size={48} className="rotate-180" aria-hidden="true" />
                     </button>
 
                     {/* Contador */}
-                    <div className="absolute bottom-10 text-white/50 font-bold tracking-widest uppercase text-xs">
+                    <div className="absolute bottom-10 text-white/80 font-bold tracking-widest uppercase text-xs">
                         Foto {zoomIndex + 1} de {propiedad.imagenes.length}
                     </div>
                 </div>
@@ -463,7 +481,9 @@ const FichaPropiedad = ({ slug }: { slug?: string }) => {
                                         width={1200}
                                         height={900}
                                         className="w-full h-full object-cover transition-transform duration-1000 hover:scale-105 cursor-zoom-in" 
-                                        alt={propiedad.titulo} 
+                                        alt={`${propiedad.titulo} – foto ${i + 1}`}
+                                        tabIndex={0}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoomIndex(i); } }}
                                         loading={i === 0 ? "eager" : "lazy"}
                                         fetchPriority={i === 0 ? "high" : "auto"}
                                         decoding="async"

@@ -4,9 +4,20 @@
   --color-brand-dark: #0F1516;
   --color-brand-primary: #1A3A4A;
   --color-brand-secondary: #5E524B;
-  --color-brand-muted: #7F8C94;
+  --color-brand-muted: #5B6870; /* contraste ≥ 5:1 sobre blanco (antes #7F8C94, 3,4:1) */
   --color-brand-light: #C9C2C2;
 
   --font-display: "Playfair Display", serif;
   --font-body: "Source Sans Pro", sans-serif;
+}
+
+/* Foco visible para quien navega con teclado (los campos de formulario ya tienen su propio estilo de foco) */
+@layer base {
+  :where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 3px;
+  }
+  :where(footer, nav, [role="dialog"], #menu-movil) :where(a, button, [tabindex]):focus-visible {
+    outline-color: #ffffff;
+  }
 }

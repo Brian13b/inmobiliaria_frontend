@@ -22,11 +22,20 @@ export const HomePage = () => {
     const [busquedaTipo, setBusquedaTipo] = useState("Todos");
     const [busquedaUbicacion, setBusquedaUbicacion] = useState("");
     const [barrios, setBarrios] = useState<string[]>([]);
+    const [zonas, setZonas] = useState<{ nombre: string; cantidad: number }[]>([]);
 
     useEffect(() => {
         getListado().then((data: PropiedadListado[]) => {
             // Sugerencias del buscador: barrios y ciudades reales de las propiedades cargadas
             const lugares = data.flatMap(p => [p.barrio, p.ciudad]).map(l => l?.trim()).filter(Boolean);
+            // Zonas reales del catálogo: el barrio (o la ciudad si no es Paraná y no tiene barrio), con cuántas propiedades hay
+            const conteo = new Map<string, number>();
+            for (const p of data) {
+                const zona = p.barrio?.trim() || (p.ciudad?.trim() && p.ciudad.trim() !== 'Paraná' ? p.ciudad.trim() : '');
+                if (zona) conteo.set(zona, (conteo.get(zona) ?? 0) + 1);
+            }
+            setZonas([...conteo].map(([nombre, cantidad]) => ({ nombre, cantidad }))
+                .sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre, 'es')).slice(0, 10));
             setBarrios([...new Set(lugares)].sort((a, b) => a.localeCompare(b, 'es')));
             const soloDestacadas = data.filter(p => p.esDestacada === true);
             // Sin destacadas, se muestran las últimas cargadas para que la home no quede vacía
@@ -150,7 +159,7 @@ export const HomePage = () => {
                     <div className="flex justify-between items-end mb-12">
                         <div>
                             <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Oportunidades</span>
-                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">{sinDestacadas ? "Últimas propiedades" : "Destacadas del Mes"}</h2>
+                            <h2 className="font-display text-3xl md:text-5xl text-brand-dark mt-2">{sinDestacadas ? "Últimas propiedades" : "Propiedades destacadas"}</h2>
                         </div>
                     </div>
                     
@@ -186,6 +195,35 @@ export const HomePage = () => {
                             </Link>
                         ))}
                     </div>
+                </div>
+            </section>
+            {/* Zonas y especialidad (señal local en el contenido principal) */}
+            <section className="py-20 bg-gray-50" aria-labelledby="titulo-zonas">
+                <div className="container mx-auto px-8 md:px-16 lg:px-32 max-w-5xl text-center">
+                    <span className="text-brand-secondary font-bold tracking-wider uppercase text-sm">Conocemos Paraná</span>
+                    <h2 id="titulo-zonas" className="font-display text-3xl md:text-5xl text-brand-dark mt-2 mb-6">Propiedades en Paraná y alrededores</h2>
+                    <p className="text-brand-muted text-lg leading-relaxed mb-10">
+                        En <strong className="text-brand-dark">Inmobiliaria Bottazzi</strong> nos especializamos en propiedades de Paraná y alrededores:
+                        venta, alquiler y administración de propiedades, con atención personalizada y conocimiento profundo del mercado local.
+                    </p>
+                    {zonas.length > 0 && (
+                        <>
+                            <p className="text-sm font-bold uppercase tracking-widest text-brand-dark mb-4">Zonas donde tenemos propiedades</p>
+                            <ul className="flex flex-wrap justify-center gap-3">
+                                {zonas.map(z => (
+                                    <li key={z.nombre}>
+                                        <Link
+                                            to={`/ventas?q=${encodeURIComponent(z.nombre)}`}
+                                            className="inline-flex items-center gap-2 bg-white border border-brand-light/60 rounded-full px-4 py-2 text-sm font-bold text-brand-dark hover:border-brand-primary hover:text-brand-primary transition"
+                                        >
+                                            <MapPin className="w-4 h-4 text-brand-primary" aria-hidden="true" /> {z.nombre}
+                                            <span className="text-brand-muted font-normal">({z.cantidad})</span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
                 </div>
             </section>
         </div>

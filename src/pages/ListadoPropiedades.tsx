@@ -19,7 +19,7 @@ export const ListadoPropiedades = ({ operacion }: { operacion: 'Venta' | 'Alquil
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [propiedades, setPropiedades] = useState<PropiedadListado[]>([]);
-  const [_loading, setLoading] = useState(true);
+  const [cargando, setLoading] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
   const [intento, setIntento] = useState(0);
 
@@ -89,7 +89,7 @@ export const ListadoPropiedades = ({ operacion }: { operacion: 'Venta' | 'Alquil
   const visibles = filtradas.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
   const irAPagina = (n: number) => { actualizar({ pagina: String(n) }); window.scrollTo({ top: 0 }); };
 
-  if (_loading) {
+  if (cargando) {
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-white">
             <Loader2 className="w-12 h-12 text-brand-primary animate-spin mb-4" />

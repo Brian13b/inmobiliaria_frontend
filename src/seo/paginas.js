@@ -13,7 +13,7 @@ export const PAGINAS = {
         description: "Departamentos, casas, locales y oficinas en alquiler en Paraná. Opciones verificadas y atención personalizada de Inmobiliaria Bottazzi.",
     },
     '/tasaciones': {
-        title: "Tasación de propiedades en Paraná | Bottazzi",
+        title: "Tasación de propiedades en Paraná | Inmobiliaria Bottazzi",
         description: "Solicitá la tasación profesional de tu casa, departamento, local o terreno en Paraná. Respuesta en 48 hs de Inmobiliaria Bottazzi.",
     },
     '/contacto': {
