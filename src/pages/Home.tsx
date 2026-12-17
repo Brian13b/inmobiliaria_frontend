@@ -33,8 +33,8 @@ export const HomePage = () => {
     return (
         <div className="min-h-screen bg-gray-50 pb-20 font-body">
             <SEO 
-                title="Inmobiliaria Bottazzi - Propiedades en Paraná, Entre Ríos" 
-                description="Inmobiliaria Bottazzi: Venta, alquiler y administración de propiedades Paraná. Atención personalizada y experiencia local." 
+                title="Inmobiliaria Bottazzi | Venta y alquiler en Paraná"
+                description="Inmobiliaria Bottazzi en Paraná, Entre Ríos: casas, departamentos, locales y terrenos en venta y alquiler. Tasaciones y administración."
             />
             
             <Hero />

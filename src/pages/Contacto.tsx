@@ -38,7 +38,7 @@ export const ContactoPage = () => {
 
   return (
     <div className="min-h-screen bg-white pt-32 pb-20 font-body">
-      <SEO title="Contacto" description="Ponete en contacto con Inmobiliaria Bottazzi." />
+      <SEO title="Contacto y ubicación | Inmobiliaria Bottazzi Paraná" description="Av. Churruarín 77, Paraná. Escribinos por WhatsApp al +54 9 343 416-0058 o completá el formulario. Atención personalizada." />
       
       <div className="container mx-auto px-8 md:px-16 lg:px-32">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">

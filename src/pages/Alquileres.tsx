@@ -81,7 +81,7 @@ export const AlquileresPage = () => {
   
   return (
     <div className="min-h-screen bg-gray-50 pt-32 pb-12 font-body">
-        <SEO title="Propiedades en Alquiler" description="Alquileres destacados en la ciudad de Paraná." />
+        <SEO title="Alquileres en Paraná | Inmobiliaria Bottazzi" description="Departamentos, casas, locales y oficinas en alquiler en Paraná. Opciones verificadas y atención personalizada de Inmobiliaria Bottazzi." />
 
         <div className="container mx-auto px-6 md:px-12 lg:px-24">
             <div className="flex flex-col lg:flex-row gap-8">

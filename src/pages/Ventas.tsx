@@ -81,7 +81,7 @@ export const VentasPage = () => {
   
   return (
     <div className="min-h-screen bg-gray-50 pt-32 pb-12 font-body">
-        <SEO title="Propiedades en Venta" description="Explorá nuestro catálogo exclusivo de propiedades en venta." />
+        <SEO title="Propiedades en venta en Paraná | Inmobiliaria Bottazzi" description="Casas, departamentos, terrenos y locales en venta en Paraná y alrededores. Fichas con fotos, precio y ubicación. Consultá con Bottazzi." />
 
         <div className="container mx-auto px-6 md:px-12 lg:px-24">
             <div className="flex flex-col lg:flex-row gap-8">

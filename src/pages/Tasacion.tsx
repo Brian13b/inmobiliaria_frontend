@@ -47,8 +47,8 @@ export const Tasacion = () => {
   return (
     <div className="min-h-screen bg-white pt-10 pb-20">
       <SEO 
-        title="Tasación Profesional" 
-        description="¿Querés vender o alquilar tu propiedad? Solicitá una tasación profesional con Inmobiliaria Bottazzi."
+        title="Tasación de propiedades en Paraná | Bottazzi"
+        description="Solicitá la tasación profesional de tu casa, departamento, local o terreno en Paraná. Respuesta en 48 hs de Inmobiliaria Bottazzi."
       />
       
       <section className="py-20 relative overflow-hidden">

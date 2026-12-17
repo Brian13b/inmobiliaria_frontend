@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getPropiedadById, enviarMensaje } from '../services/api';
-import { type Propiedad } from '../types/propiedad';
+import { type Propiedad, getTipoLabel } from '../types/propiedad';
 import { MapPin, ArrowLeft, Camera, Copy, X, User, Phone, Mail, Send, Loader2, Ruler, Zap, Droplets, Flame, Wifi, ShieldCheck, Compass, Navigation2, Check, ArrowUpCircle
 } from 'lucide-react'; 
 import { FaWhatsapp } from 'react-icons/fa';
@@ -38,7 +38,22 @@ export const PropiedadDetalle = () => {
     if (!propiedad) return <div className="pt-32 text-center font-body text-brand-muted uppercase tracking-widest animate-pulse">Cargando detalles...</div>;
 
     const totalFotos = propiedad.imagenes?.length || 1;
-    
+
+    // Metadatos SEO: tipo, operación y zona legibles (antes se usaba el número del tipo)
+    const seoTipo = getTipoLabel(propiedad.tipo);
+    const seoOperacion = propiedad.estadoOperacion === 'Alquiler' ? 'alquiler' : 'venta';
+    const seoZona = [propiedad.barrio?.trim(), propiedad.ciudad?.trim() || 'Paraná'].filter(Boolean).join(', ');
+    const seoTitleBase = `${seoTipo} en ${seoOperacion} en ${seoZona}`;
+    const seoTitleConDorm = `${seoTitleBase} · ${propiedad.dormitorios} dorm | Bottazzi`;
+    // Se agregan los dormitorios solo si el título entra en ~60 caracteres (límite visible en Google)
+    const seoTitle = propiedad.dormitorios > 0 && seoTitleConDorm.length <= 60 ? seoTitleConDorm : `${seoTitleBase} | Bottazzi`;
+    const seoDetalles = [
+        propiedad.superficieTotal > 0 ? `${propiedad.superficieTotal} m²` : '',
+        propiedad.ambientes > 0 ? `${propiedad.ambientes} amb.` : '',
+        propiedad.precio > 0 ? `${propiedad.moneda} ${propiedad.precio.toLocaleString('es-AR')}` : 'Consultar precio',
+    ].filter(Boolean).join(', ');
+    const seoDescripcion = `${seoTipo} en ${seoOperacion} en ${propiedad.direccion ? `${propiedad.direccion.trim()}, ` : ''}${seoZona}. ${seoDetalles}. Ficha completa y fotos en Inmobiliaria Bottazzi.`;
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setEnviando(true);
@@ -127,10 +142,9 @@ export const PropiedadDetalle = () => {
             )}
 
              <SEO
-                title={propiedad.titulo}
-                description={`Oportunidad en ${propiedad.estadoOperacion}: ${propiedad.tipo} en ${propiedad.direccion}. ${propiedad.ambientes} ambientes. Precio: ${propiedad.moneda} ${propiedad.precio}.`}
+                title={seoTitle}
+                description={seoDescripcion}
                 image={propiedad.imagenes?.[0]?.url || undefined}
-                keywords={`${propiedad.tipo}, ${propiedad.estadoOperacion}, ${propiedad.ciudad}, inmobiliaria bottazzi`}
             />
 
             {/* Breadcrumb / Back */}
